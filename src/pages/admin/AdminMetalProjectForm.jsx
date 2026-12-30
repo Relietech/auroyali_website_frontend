@@ -593,7 +593,7 @@ export function AdminMetalProjectForm() {
         {previewModalOpen && formData.image && (
           <div
             onClick={() => setPreviewModalOpen(false)}
-            className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 cursor-pointer"
+            className="fixed inset-0 !mt-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 cursor-pointer"
           >
             <div className="relative max-w-4xl max-h-[85vh] bg-black rounded-2xl overflow-hidden border border-white/20">
               <button

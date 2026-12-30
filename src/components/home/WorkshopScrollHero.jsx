@@ -316,20 +316,6 @@ export default function WorkshopScrollHero({ data = null }) {
               </p>
             </div>
 
-            {/* 3 Facts Grid */}
-            <div className="grid grid-cols-3 gap-2 pt-1">
-              {workshop.facts.map((fact, idx) => (
-                <div key={idx} className="bg-earth-50/90 border border-earth-200/80 rounded-xl p-2.5 text-center">
-                  <span className="block font-mono text-[8.5px] uppercase tracking-wider text-stone-500 mb-0.5">
-                    {fact.label}
-                  </span>
-                  <strong className="block font-sans text-[11px] sm:text-xs font-semibold text-earth-900 leading-tight">
-                    {fact.value}
-                  </strong>
-                </div>
-              ))}
-            </div>
-
             {/* Action Buttons */}
             <div className="flex items-center gap-2.5 pt-1">
               <Button to={workshop.primaryCta.href} variant="clay" size="md" className="flex-1 text-xs py-2.5">
@@ -379,16 +365,6 @@ export default function WorkshopScrollHero({ data = null }) {
                 <p className="wsh-stagger wsh-description" style={{ '--d': '0.24' }}>
                   {workshop.description}
                 </p>
-
-                {/* 4. Three Fact Info Boxes */}
-                <ul className="wsh-stagger wsh-facts-list" style={{ '--d': '0.36' }}>
-                  {workshop.facts.map((fact, idx) => (
-                    <li key={idx} className="wsh-fact-card">
-                      <span className="wsh-fact-label">{fact.label}</span>
-                      <strong className="wsh-fact-value">{fact.value}</strong>
-                    </li>
-                  ))}
-                </ul>
 
                 {/* 5. CTA Action Buttons */}
                 <div className="wsh-stagger wsh-actions" style={{ '--d': '0.48' }}>

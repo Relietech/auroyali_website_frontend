@@ -1,10 +1,11 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { 
-  Eye, 
-  Target 
+import {
+  Eye,
+  Target
 } from 'lucide-react';
 import { SectionHeading } from '../common/SectionHeading';
+import { getStoredAboutMedia, subscribeToAboutMedia } from '../../services/teamStore';
 
 const cardVariants = {
   hidden: { opacity: 0, y: 40 },
@@ -20,6 +21,13 @@ const cardVariants = {
 };
 
 export function VisionMissionSection() {
+  const [aboutMedia, setAboutMedia] = useState(() => getStoredAboutMedia());
+
+  useEffect(() => {
+    setAboutMedia(getStoredAboutMedia());
+    return subscribeToAboutMedia((media) => setAboutMedia(media));
+  }, []);
+
   return (
     <section className="py-12 sm:py-32 bg-stone-900 text-stone-100 relative overflow-hidden">
       {/* Ambient background soft glows */}
@@ -27,7 +35,7 @@ export function VisionMissionSection() {
       <div className="absolute bottom-1/4 right-10 w-96 h-96 bg-sage/10 rounded-full blur-[140px] pointer-events-none" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        
+
         {/* Section Heading: Who We Are */}
         <motion.div
           initial={{ opacity: 0, y: 30 }}
@@ -46,7 +54,7 @@ export function VisionMissionSection() {
 
         {/* Two-Card Grid: Vision & Mission */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6 lg:gap-10 mt-6 sm:mt-16">
-          
+
           {/* Card 1: Our Vision */}
           <motion.div
             custom={0}
@@ -61,12 +69,11 @@ export function VisionMissionSection() {
               {/* Image Header with Floating Badge */}
               <div className="relative h-48 sm:h-72 w-full overflow-hidden bg-stone-900">
                 <img
-                  src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80"
+                  src={aboutMedia.visionImage}
                   alt="AuroYali Vision Earth Architecture"
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 brightness-90"
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-stone-950 via-stone-950/40 to-transparent" />
-                
+
                 {/* Floating Vision Badge */}
                 <div className="absolute top-3.5 left-3.5 sm:top-5 sm:left-5 inline-flex items-center gap-1.5 sm:gap-2 px-2.5 py-1 sm:px-3.5 sm:py-1.5 rounded-full bg-stone-950/85 backdrop-blur-md border border-stone-700 text-clay text-[10px] sm:text-xs font-mono font-semibold tracking-wider uppercase">
                   <Eye className="w-3.5 h-3.5 sm:w-[15px] sm:h-[15px]" />
@@ -110,12 +117,11 @@ export function VisionMissionSection() {
               {/* Image Header with Floating Badge */}
               <div className="relative h-48 sm:h-72 w-full overflow-hidden bg-stone-900">
                 <img
-                  src="https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1200&q=80"
+                  src={aboutMedia.missionImage}
                   alt="AuroYali Mission Earth Craftsmanship"
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 brightness-90"
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-stone-950 via-stone-950/40 to-transparent" />
-                
+
                 {/* Floating Mission Badge */}
                 <div className="absolute top-3.5 left-3.5 sm:top-5 sm:left-5 inline-flex items-center gap-1.5 sm:gap-2 px-2.5 py-1 sm:px-3.5 sm:py-1.5 rounded-full bg-stone-950/85 backdrop-blur-md border border-stone-700 text-sage text-[10px] sm:text-xs font-mono font-semibold tracking-wider uppercase">
                   <Target className="w-3.5 h-3.5 sm:w-[15px] sm:h-[15px]" />

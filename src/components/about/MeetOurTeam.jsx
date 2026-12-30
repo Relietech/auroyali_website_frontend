@@ -439,7 +439,7 @@ export function MeetOurTeam() {
         {/* 1. MANAGEMENT SECTION (LEADERSHIP) */}
         {/* ======================================================== */}
         <div id="team-management">
-          <SubSectionHeader title="Leadership" />
+          <SubSectionHeader title="Management" />
 
           {/* Skewed Carousel for Leadership Team */}
           <div className="relative -mx-4 sm:-mx-6 lg:-mx-8">

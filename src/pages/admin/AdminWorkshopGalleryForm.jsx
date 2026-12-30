@@ -21,49 +21,9 @@ import {
   saveGalleryItem,
   GALLERY_CATEGORIES
 } from '../../services/workshopStore';
+import { uploadImageOrDataUrl } from '../../services/apiClient';
 
-// Compress local photo files to safe base64 Data URLs (max 1200px, 85% JPEG)
-const readImageFileAsDataUrl = (file) => {
-  return new Promise((resolve, reject) => {
-    if (!file) return reject(new Error('No file provided'));
-    if (!file.type.startsWith('image/')) {
-      return reject(new Error('Please select an image file (PNG, JPG, WebP)'));
-    }
-
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const img = new Image();
-      img.onload = () => {
-        const maxDimension = 1200;
-        let width = img.width;
-        let height = img.height;
-
-        if (width > maxDimension || height > maxDimension) {
-          if (width > height) {
-            height = Math.round((height * maxDimension) / width);
-            width = maxDimension;
-          } else {
-            width = Math.round((width * maxDimension) / height);
-            height = maxDimension;
-          }
-        }
-
-        const canvas = document.createElement('canvas');
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, width, height);
-
-        const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.85);
-        resolve(compressedDataUrl);
-      };
-      img.onerror = () => resolve(e.target.result);
-      img.src = e.target.result;
-    };
-    reader.onerror = () => reject(new Error('Failed to read photo file'));
-    reader.readAsDataURL(file);
-  });
-};
+const readImageFileAsDataUrl = (file) => uploadImageOrDataUrl(file, 1200, 0.85);
 
 const CATEGORY_OPTIONS = [
   { id: 'earth', label: 'Earth & CSEB', defaultTag: 'Earth Masonry' },

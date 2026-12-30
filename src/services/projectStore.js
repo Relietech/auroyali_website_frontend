@@ -1,4 +1,5 @@
 import { projectsData } from '../data/projects';
+import { apiRequest, getAuthToken } from './apiClient';
 
 const STORAGE_KEY = 'auroyali_projects_v1';
 const UPDATE_EVENT = 'auroyali_projects_updated';
@@ -59,7 +60,8 @@ function persistProjects(projects) {
  */
 export function getProjectBySlug(slugOrId) {
   const projects = getStoredProjects();
-  return projects.find((p) => p.slug === slugOrId || p.id === slugOrId) || null;
+  const key = String(slugOrId ?? '');
+  return projects.find((p) => p.slug === key || String(p.id) === key) || null;
 }
 
 /**
@@ -78,16 +80,31 @@ export function saveProject(projectInput) {
 
   if (projectInput.id) {
     // UPDATE EXISTING
-    const index = projects.findIndex((p) => p.id === projectInput.id);
+    const index = projects.findIndex((p) => String(p.id) === String(projectInput.id));
     if (index !== -1) {
+      const nextStage = projectInput.projectStage || projectInput.specs?.projectStage || projects[index].projectStage || projects[index].specs?.projectStage || 'Completed';
       const updated = {
         ...projects[index],
         ...projectInput,
+        projectStage: nextStage,
+        specs: { ...(projects[index].specs || {}), ...(projectInput.specs || {}), projectStage: nextStage },
         slug: projectInput.slug ? baseSlug : projects[index].slug,
         updatedAt: now,
       };
       projects[index] = updated;
       persistProjects(projects);
+
+      if (getAuthToken() && Number.isInteger(Number(updated.id))) {
+        apiRequest(`/admin/projects/${updated.id}`, {
+          method: 'PUT',
+          auth: true,
+          body: {
+            ...updated,
+            cover_image: updated.image || updated.heroImage || updated.cover_image || null,
+          },
+        }).catch((err) => console.warn('Project update API sync failed:', err.message));
+      }
+
       return updated;
     }
   }
@@ -99,11 +116,14 @@ export function saveProject(projectInput) {
     uniqueSlug = `${baseSlug}-${counter++}`;
   }
 
+  const nextStage = projectInput.projectStage || projectInput.specs?.projectStage || 'Completed';
   const newProject = {
     ...projectInput,
     id: projectInput.id || `project-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`,
     slug: uniqueSlug,
     status: projectInput.status || 'Published',
+    projectStage: nextStage,
+    specs: { ...(projectInput.specs || {}), projectStage: nextStage },
     featured: Boolean(projectInput.featured),
     materials: Array.isArray(projectInput.materials) ? projectInput.materials : [],
     gallery: Array.isArray(projectInput.gallery) ? projectInput.gallery : [],
@@ -113,6 +133,27 @@ export function saveProject(projectInput) {
 
   projects.unshift(newProject);
   persistProjects(projects);
+
+  if (getAuthToken()) {
+    apiRequest('/admin/projects', {
+      method: 'POST',
+      auth: true,
+      body: {
+        ...newProject,
+        cover_image: newProject.image || newProject.heroImage || newProject.cover_image || null,
+      },
+    })
+      .then((res) => {
+        if (res?.data?.id) {
+          const synced = getStoredProjects().map((p) =>
+            p.id === newProject.id ? { ...p, id: res.data.id } : p
+          );
+          persistProjects(synced);
+        }
+      })
+      .catch((err) => console.warn('Project create API sync failed:', err.message));
+  }
+
   return newProject;
 }
 
@@ -121,8 +162,16 @@ export function saveProject(projectInput) {
  */
 export function deleteProject(id) {
   const projects = getStoredProjects();
-  const filtered = projects.filter((p) => p.id !== id);
+  const filtered = projects.filter((p) => String(p.id) !== String(id));
   persistProjects(filtered);
+
+  if (getAuthToken() && Number.isInteger(Number(id))) {
+    apiRequest(`/admin/projects/${id}`, {
+      method: 'DELETE',
+      auth: true,
+    }).catch((err) => console.warn('Project delete API sync failed:', err.message));
+  }
+
   return filtered;
 }
 
@@ -131,7 +180,7 @@ export function deleteProject(id) {
  */
 export function duplicateProject(id) {
   const projects = getStoredProjects();
-  const source = projects.find((p) => p.id === id);
+  const source = projects.find((p) => String(p.id) === String(id));
   if (!source) return null;
 
   const now = new Date().toISOString();
@@ -165,7 +214,7 @@ export function duplicateProject(id) {
  */
 export function toggleProjectStatus(id) {
   const projects = getStoredProjects();
-  const index = projects.findIndex((p) => p.id === id);
+  const index = projects.findIndex((p) => String(p.id) === String(id));
   if (index === -1) return null;
 
   const nextStatus = projects[index].status === 'Published' ? 'Draft' : 'Published';
@@ -180,7 +229,7 @@ export function toggleProjectStatus(id) {
  */
 export function toggleProjectFeatured(id) {
   const projects = getStoredProjects();
-  const index = projects.findIndex((p) => p.id === id);
+  const index = projects.findIndex((p) => String(p.id) === String(id));
   if (index === -1) return null;
 
   projects[index].featured = !projects[index].featured;

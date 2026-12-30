@@ -1,6 +1,8 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
+import { Table, Input, Button, Space, ConfigProvider, Dropdown } from 'antd';
 import {
   MessageSquare,
   Plus,
@@ -46,7 +48,6 @@ import {
   deleteLead,
   resetLeadsToDefault,
   exportLeadsToCSV,
-  exportLeadsToJSON,
   subscribeToLeads,
   LEAD_STATUSES,
   CONTACT_SERVICES,
@@ -385,34 +386,11 @@ export function AdminLeads({ initialTab = 'contact' }) {
             <Download size={13} />
             <span className="hidden sm:inline">Export CSV</span>
           </button>
-
-          <button
-            type="button"
-            onClick={exportLeadsToJSON}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-[#E5D7C5] text-[#524336] hover:text-[#B5532F] text-xs font-mono uppercase tracking-wider font-semibold transition-all shadow-2xs active:scale-95 cursor-pointer"
-            title="Download JSON backup"
-          >
-            <FileText size={13} />
-            <span className="hidden sm:inline">JSON</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setIsNewLeadModalOpen(true)}
-            className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-white text-xs font-mono uppercase tracking-widest font-bold shadow-md hover:shadow-lg transition-all active:scale-95 cursor-pointer ${
-              activeTab === 'workshop'
-                ? 'bg-purple-700 hover:bg-purple-800'
-                : 'bg-[#B5532F] hover:bg-[#9C4424]'
-            }`}
-          >
-            <Plus size={15} />
-            <span>{activeTab === 'workshop' ? 'Record Workshop Lead' : 'Record Contact Lead'}</span>
-          </button>
         </div>
       </div>
 
       {/* 2. DEDICATED KPI METRIC CARDS FOR THE ACTIVE CATEGORY */}
-      <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         
         {/* Metric 1: Total for current view */}
         <div className={`rounded-2xl p-4 sm:p-4.5 border shadow-xs relative overflow-hidden group transition-all ${
@@ -507,21 +485,21 @@ export function AdminLeads({ initialTab = 'contact' }) {
       <section className="bg-white rounded-2xl p-3.5 sm:p-4.5 border border-[#E5D7C5] shadow-xs space-y-3.5">
         
         {/* Clean 2-Way Section Switcher (NO "All Leads" combined tab) */}
-        <div className="flex items-center justify-between gap-2 border-b border-[#E5D7C5]/60 pb-3 flex-wrap">
-          <div className="flex items-center gap-2 flex-wrap">
+        <div className="flex items-center justify-between gap-2 pb-1 flex-wrap">
+          <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 w-full sm:w-auto">
             {/* 1. Contact Service Leads Tab */}
             <button
               type="button"
               onClick={() => handleSwitchTab('contact')}
-              className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-mono font-bold transition-all cursor-pointer ${
+              className={`inline-flex items-center justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-2 rounded-xl text-[11px] sm:text-xs font-mono font-bold transition-all cursor-pointer min-w-0 ${
                 activeTab === 'contact'
                   ? 'bg-[#B5532F] text-white shadow-md'
                   : 'bg-[#FAF7F2] hover:bg-[#F3EBE0] text-[#524336] border border-[#E5D7C5]'
               }`}
             >
-              <Mail size={13} />
-              <span>Contact Service Leads</span>
-              <span className={`px-2 py-0.5 rounded-full text-[10px] tabular-nums font-bold ${
+              <Mail size={13} className="shrink-0" />
+              <span className="truncate">Contact Leads</span>
+              <span className={`px-1.5 sm:px-2 py-0.5 rounded-full text-[10px] tabular-nums font-bold shrink-0 ${
                 activeTab === 'contact'
                   ? 'bg-white/20 text-white'
                   : 'bg-white text-[#865430] border border-[#E5D7C5]'
@@ -534,15 +512,15 @@ export function AdminLeads({ initialTab = 'contact' }) {
             <button
               type="button"
               onClick={() => handleSwitchTab('workshop')}
-              className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-mono font-bold transition-all cursor-pointer ${
+              className={`inline-flex items-center justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-2 rounded-xl text-[11px] sm:text-xs font-mono font-bold transition-all cursor-pointer min-w-0 ${
                 activeTab === 'workshop'
                   ? 'bg-purple-700 text-white shadow-md'
                   : 'bg-purple-500/10 hover:bg-purple-500/20 text-purple-900 border border-purple-500/25'
               }`}
             >
-              <GraduationCap size={14} className={activeTab === 'workshop' ? 'text-white' : 'text-purple-700'} />
-              <span>Workshop Enquiries</span>
-              <span className={`px-2 py-0.5 rounded-full text-[10px] tabular-nums font-bold ${
+              <GraduationCap size={14} className={`shrink-0 ${activeTab === 'workshop' ? 'text-white' : 'text-purple-700'}`} />
+              <span className="truncate">Workshops</span>
+              <span className={`px-1.5 sm:px-2 py-0.5 rounded-full text-[10px] tabular-nums font-bold shrink-0 ${
                 activeTab === 'workshop'
                   ? 'bg-white/20 text-white'
                   : 'bg-purple-700 text-white'
@@ -555,107 +533,6 @@ export function AdminLeads({ initialTab = 'contact' }) {
           <span className="text-[11px] font-mono text-[#865430]/70 hidden md:inline">
             Showing {filteredLeads.length} of {currentMetrics.total} {activeTab === 'workshop' ? 'applications' : 'leads'}
           </span>
-        </div>
-
-        {/* Toolbar Controls */}
-        <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-2.5">
-          
-          {/* Search Input */}
-          <div className="relative flex-1">
-            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#865430]" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={
-                activeTab === 'workshop'
-                  ? 'Search applicant name, workshop program, cohort batch, email, profession...'
-                  : 'Search client name, service requested, phone, email, project brief...'
-              }
-              className="w-full pl-8.5 pr-8 py-2 rounded-xl border border-[#E5D7C5] bg-[#FAF7F2]/60 focus:bg-white text-xs text-[#2F1F13] placeholder-[#865430]/60 focus:outline-none focus:border-[#B5532F] transition-all"
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => setSearchQuery('')}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#865430] hover:text-[#2F1F13] p-1 cursor-pointer"
-              >
-                <X size={13} />
-              </button>
-            )}
-          </div>
-
-          {/* Filter Dropdowns & Reset */}
-          <div className="flex items-center gap-2 shrink-0 flex-wrap">
-            
-            {/* Dedicated Service / Program Filter */}
-            <div className="flex items-center gap-1.5 bg-[#FAF7F2] border border-[#E5D7C5] rounded-xl px-2.5 py-1.5 text-xs font-mono">
-              <span className="text-[#865430] uppercase text-[10px] font-bold">
-                {activeTab === 'workshop' ? 'Program:' : 'Service:'}
-              </span>
-              <select
-                value={serviceFilter}
-                onChange={(e) => setServiceFilter(e.target.value)}
-                className="bg-transparent text-[#2F1F13] font-semibold focus:outline-none cursor-pointer text-xs max-w-[160px] truncate"
-              >
-                <option value="all">
-                  {activeTab === 'workshop' ? 'All Workshop Programs' : 'All Contact Services'}
-                </option>
-                {activeTab === 'workshop' ? (
-                  WORKSHOP_PROGRAMS.map(prog => (
-                    <option key={prog} value={prog}>{prog}</option>
-                  ))
-                ) : (
-                  CONTACT_SERVICES.map(srv => (
-                    <option key={srv} value={srv}>{srv}</option>
-                  ))
-                )}
-              </select>
-            </div>
-
-            {/* Status Dropdown */}
-            <div className="flex items-center gap-1.5 bg-[#FAF7F2] border border-[#E5D7C5] rounded-xl px-2.5 py-1.5 text-xs font-mono">
-              <span className="text-[#865430] uppercase text-[10px] font-bold">Status:</span>
-              <select
-                value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value)}
-                className="bg-transparent text-[#2F1F13] font-semibold focus:outline-none cursor-pointer text-xs"
-              >
-                <option value="all">All Statuses</option>
-                {LEAD_STATUSES.map(s => (
-                  <option key={s.id} value={s.id}>{s.label}</option>
-                ))}
-              </select>
-            </div>
-
-            {/* Priority Dropdown */}
-            <div className="flex items-center gap-1.5 bg-[#FAF7F2] border border-[#E5D7C5] rounded-xl px-2.5 py-1.5 text-xs font-mono">
-              <span className="text-[#865430] uppercase text-[10px] font-bold">Priority:</span>
-              <select
-                value={priorityFilter}
-                onChange={(e) => setPriorityFilter(e.target.value)}
-                className="bg-transparent text-[#2F1F13] font-semibold focus:outline-none cursor-pointer text-xs"
-              >
-                <option value="all">All</option>
-                <option value="urgent">Urgent</option>
-                <option value="high">High</option>
-                <option value="normal">Normal</option>
-              </select>
-            </div>
-
-            {/* Clear Filters Button */}
-            {hasActiveFilters && (
-              <button
-                type="button"
-                onClick={resetAllFilters}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-[#B5532F]/10 hover:bg-[#B5532F]/20 text-[#B5532F] text-xs font-mono font-bold transition-colors cursor-pointer"
-                title="Reset search and filters"
-              >
-                <X size={12} />
-                <span>Reset</span>
-              </button>
-            )}
-          </div>
         </div>
       </section>
 
@@ -687,464 +564,586 @@ export function AdminLeads({ initialTab = 'contact' }) {
           </div>
         ) : activeTab === 'workshop' ? (
           /* ================================================================ */
-          /* TABLE A: DEDICATED WORKSHOP ENQUIRIES & COHORTS TABLE            */
+          /* TABLE A: ANT DESIGN WORKSHOP ENQUIRIES & COHORTS TABLE           */
           /* ================================================================ */
-          <div className="overflow-x-auto min-h-[300px]">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="border-b border-purple-200 bg-purple-500/[0.04] text-purple-900 text-[10px] font-mono uppercase tracking-wider font-bold">
-                  <th className="py-3.5 px-4 sm:px-5">Applicant Contact</th>
-                  <th className="py-3.5 px-4 min-w-[200px]">Workshop Program & Fee</th>
-                  <th className="py-3.5 px-4 whitespace-nowrap">Scheduled Cohort / Batch</th>
-                  <th className="py-3.5 px-4">Profession</th>
-                  <th className="py-3.5 px-4">Pipeline Status</th>
-                  <th className="py-3.5 px-4">Received</th>
-                  <th className="py-3.5 px-4 sm:px-5 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#E5D7C5]/60 text-xs text-[#2F1F13]">
-                {filteredLeads.map((lead, index) => {
-                  const statusObj = LEAD_STATUSES.find(s => s.id === lead.status) || LEAD_STATUSES[0];
-                  const initials = getInitials(lead.client?.name);
-                  const workshopDetail = WORKSHOP_DETAILS[lead.workshopTitle] || {};
-                  const displayFee = lead.fee || workshopDetail.fee || '₹14,000';
-                  const displayBatch = lead.batch || workshopDetail.dates || 'Upcoming Cohort';
-                  const applicantProfession = lead.client?.profession || lead.profession || 'Participant';
-
-                  return (
-                    <tr
-                      key={lead.id}
-                      onClick={() => setSelectedLead(lead)}
-                      className={`hover:bg-purple-500/[0.03] transition-colors cursor-pointer group ${
-                        lead.status === 'new' ? 'bg-purple-500/[0.04]' : ''
-                      }`}
-                    >
-                      {/* Applicant Contact */}
-                      <td className="py-4 px-4 sm:px-5">
-                        <div className="flex items-center gap-3">
-                          <div className={`w-9 h-9 rounded-xl flex items-center justify-center font-mono font-bold text-xs shrink-0 ${
-                            lead.priority === 'urgent'
-                              ? 'bg-red-500/15 text-red-700 border border-red-500/25'
-                              : 'bg-purple-500/10 text-purple-800 border border-purple-500/25'
-                          }`}>
-                            {initials}
-                          </div>
-                          <div className="min-w-0">
-                            <div className="flex items-center gap-2">
-                              <span className="font-heading font-bold text-sm text-[#2F1F13] group-hover:text-purple-900 transition-colors truncate">
-                                {lead.client?.name || 'Workshop Applicant'}
-                              </span>
-                              {lead.priority === 'urgent' && (
-                                <span className="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold uppercase tracking-wider bg-red-500/15 text-red-700 border border-red-500/25 shrink-0">
-                                  Urgent
-                                </span>
-                              )}
-                              {lead.priority === 'high' && (
-                                <span className="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold uppercase tracking-wider bg-amber-500/15 text-amber-700 border border-amber-500/25 shrink-0">
-                                  High
-                                </span>
-                              )}
-                            </div>
-                            
-                            <div className="flex items-center gap-2.5 text-[11px] text-[#524336] mt-0.5 flex-wrap">
-                              {lead.client?.phone && (
-                                <span className="flex items-center gap-1 font-mono text-[#524336]">
-                                  <Phone size={10} className="text-purple-700" />
-                                  {lead.client.phone}
-                                </span>
-                              )}
-                              {lead.client?.email && (
-                                <span className="font-mono text-[#865430]/70 truncate max-w-[170px]">
-                                  {lead.client.email}
-                                </span>
-                              )}
-                            </div>
-                          </div>
+          <ConfigProvider
+            theme={{
+              token: {
+                colorPrimary: '#7E22CE',
+                borderRadius: 12,
+                colorBgContainer: '#FFFFFF',
+                colorBorderSecondary: '#E5D7C5',
+              },
+              components: {
+                Table: {
+                  headerBg: '#FAF5FF',
+                  headerColor: '#581C87',
+                  rowHoverBg: '#FAF5FF',
+                  borderColor: '#E5D7C5',
+                },
+              },
+            }}
+          >
+            <Table
+              rowKey="id"
+              dataSource={filteredLeads}
+              scroll={{ x: 960 }}
+              pagination={{
+                pageSize: 10,
+                showSizeChanger: true,
+                showTotal: (total, range) => `${range[0]}–${range[1]} of ${total} applications`,
+              }}
+              onRow={(record) => ({
+                onClick: () => setSelectedLead(record),
+                className: `cursor-pointer ${record.status === 'new' ? 'bg-purple-500/[0.03]' : ''}`,
+              })}
+              columns={[
+                {
+                  title: 'Applicant Contact',
+                  key: 'contact',
+                  sorter: (a, b) => (a.client?.name || '').localeCompare(b.client?.name || ''),
+                  filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }) => (
+                    <div className="p-3 w-64 space-y-2.5" onKeyDown={(e) => e.stopPropagation()}>
+                      <Input
+                        placeholder="Search name, email, phone..."
+                        value={selectedKeys[0]}
+                        onChange={(e) => setSelectedKeys(e.target.value ? [e.target.value] : [])}
+                        onPressEnter={() => confirm()}
+                        allowClear
+                      />
+                      <Space>
+                        <Button type="primary" size="small" onClick={() => confirm()}>
+                          Search
+                        </Button>
+                        <Button
+                          size="small"
+                          onClick={() => {
+                            clearFilters?.();
+                            confirm();
+                          }}
+                        >
+                          Reset
+                        </Button>
+                      </Space>
+                    </div>
+                  ),
+                  filterIcon: (filtered) => (
+                    <Search size={13} className={filtered ? 'text-purple-700' : 'text-[#865430]/70'} />
+                  ),
+                  onFilter: (value, record) => {
+                    const q = String(value).toLowerCase();
+                    return (
+                      (record.client?.name || '').toLowerCase().includes(q) ||
+                      (record.client?.email || '').toLowerCase().includes(q) ||
+                      (record.client?.phone || '').toLowerCase().includes(q)
+                    );
+                  },
+                  render: (_, lead) => {
+                    const initials = getInitials(lead.client?.name);
+                    return (
+                      <div className="flex items-center gap-3">
+                        <div className={`w-9 h-9 rounded-xl flex items-center justify-center font-mono font-bold text-xs shrink-0 ${
+                          lead.priority === 'urgent'
+                            ? 'bg-red-500/15 text-red-700 border border-red-500/25'
+                            : 'bg-purple-500/10 text-purple-800 border border-purple-500/25'
+                        }`}>
+                          {initials}
                         </div>
-                      </td>
-
-                      {/* Workshop Program & Fee */}
-                      <td className="py-4 px-4">
-                        <div className="space-y-1.5 max-w-[230px]">
-                          <div className="flex items-start gap-1.5">
-                            <GraduationCap size={14} className="text-purple-700 shrink-0 mt-0.5" />
-                            <span className="font-heading font-bold text-xs text-[#2F1F13] group-hover:text-purple-900 transition-colors leading-snug">
-                              {lead.workshopTitle || lead.title || 'Hands-on Workshop'}
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2">
+                            <span className="font-heading font-bold text-sm text-[#2F1F13] truncate">
+                              {lead.client?.name || 'Workshop Applicant'}
                             </span>
                           </div>
-                          <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-purple-50 border border-purple-200/70 text-[10px] font-mono font-bold text-purple-900">
-                            <span>Tuition:</span>
-                            <span className="text-[#B5532F]">{displayFee}</span>
+                          <div className="flex items-center gap-2.5 text-[11px] text-[#524336] mt-0.5 flex-wrap">
+                            {lead.client?.phone && (
+                              <span className="flex items-center gap-1 font-mono text-[#524336]">
+                                <Phone size={10} className="text-purple-700" />
+                                {lead.client.phone}
+                              </span>
+                            )}
+                            {lead.client?.email && (
+                              <span className="font-mono text-[#865430]/70 truncate max-w-[170px]">
+                                {lead.client.email}
+                              </span>
+                            )}
                           </div>
                         </div>
-                      </td>
+                      </div>
+                    );
+                  },
+                },
+                {
+                  title: 'Workshop Program',
+                  key: 'workshop',
+                  filters: WORKSHOP_PROGRAMS.map((p) => ({ text: p, value: p })),
+                  filterSearch: true,
+                  onFilter: (value, record) =>
+                    (record.workshopTitle || record.title || '').toLowerCase().includes(String(value).toLowerCase()),
+                  render: (_, lead) => (
+                    <div className="flex items-start gap-1.5 max-w-[230px]">
+                      <GraduationCap size={14} className="text-purple-700 shrink-0 mt-0.5" />
+                      <span className="font-heading font-bold text-xs text-[#2F1F13] leading-snug">
+                        {lead.workshopTitle || lead.title || 'Hands-on Workshop'}
+                      </span>
+                    </div>
+                  ),
+                },
+                {
+                  title: 'Cohort / Batch',
+                  key: 'batch',
+                  filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }) => (
+                    <div className="p-3 w-56 space-y-2.5" onKeyDown={(e) => e.stopPropagation()}>
+                      <Input
+                        placeholder="Filter batch / dates..."
+                        value={selectedKeys[0]}
+                        onChange={(e) => setSelectedKeys(e.target.value ? [e.target.value] : [])}
+                        onPressEnter={() => confirm()}
+                        allowClear
+                      />
+                      <Space>
+                        <Button type="primary" size="small" onClick={() => confirm()}>
+                          Search
+                        </Button>
+                        <Button
+                          size="small"
+                          onClick={() => {
+                            clearFilters?.();
+                            confirm();
+                          }}
+                        >
+                          Reset
+                        </Button>
+                      </Space>
+                    </div>
+                  ),
+                  filterIcon: (filtered) => (
+                    <Search size={13} className={filtered ? 'text-purple-700' : 'text-[#865430]/70'} />
+                  ),
+                  onFilter: (value, record) => {
+                    const workshopDetail = WORKSHOP_DETAILS[record.workshopTitle] || {};
+                    const batch = record.batch || workshopDetail.dates || 'Upcoming Cohort';
+                    return batch.toLowerCase().includes(String(value).toLowerCase());
+                  },
+                  render: (_, lead) => {
+                    const workshopDetail = WORKSHOP_DETAILS[lead.workshopTitle] || {};
+                    const displayBatch = lead.batch || workshopDetail.dates || 'Upcoming Cohort';
+                    return (
+                      <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl border text-[11px] font-mono font-bold bg-purple-500/10 text-purple-900 border-purple-500/25 whitespace-nowrap">
+                        <Calendar size={11} className="text-purple-700 shrink-0" />
+                        <span>{displayBatch}</span>
+                      </div>
+                    );
+                  },
+                },
+                {
+                  title: 'Profession',
+                  key: 'profession',
+                  filters: WORKSHOP_PROFESSIONS.map((p) => ({ text: p, value: p })),
+                  filterSearch: true,
+                  onFilter: (value, record) =>
+                    (record.client?.profession || record.profession || 'Participant')
+                      .toLowerCase()
+                      .includes(String(value).toLowerCase()),
+                  render: (_, lead) => (
+                    <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] font-mono text-[#524336] bg-[#FAF7F2] border-[#E5D7C5] whitespace-nowrap">
+                      <Briefcase size={11} className="text-[#865430] shrink-0" />
+                      <span>{lead.client?.profession || lead.profession || 'Participant'}</span>
+                    </div>
+                  ),
+                },
+                {
+                  title: 'Pipeline Status',
+                  key: 'status',
+                  filters: LEAD_STATUSES.map((s) => ({ text: s.label, value: s.id })),
+                  onFilter: (value, record) => record.status === value,
+                  render: (_, lead) => {
+                    const statusObj = LEAD_STATUSES.find((s) => s.id === lead.status) || LEAD_STATUSES[0];
+                    return (
+                      <div onClick={(e) => e.stopPropagation()} className="relative inline-block">
+                        <select
+                          value={lead.status}
+                          onChange={(e) => handleStatusChange(lead.id, e.target.value, e)}
+                          className={`appearance-none pl-2.5 pr-7 py-1.5 rounded-xl border text-[11px] font-mono uppercase tracking-wider font-bold cursor-pointer transition-all focus:outline-none ${statusObj.color}`}
+                        >
+                          {LEAD_STATUSES.map((st) => (
+                            <option key={st.id} value={st.id} className="bg-white text-[#2F1F13] font-body text-xs">
+                              {st.label}
+                            </option>
+                          ))}
+                        </select>
+                        <ChevronDown size={12} className="absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none opacity-60" />
+                      </div>
+                    );
+                  },
+                },
+                {
+                  title: 'Actions',
+                  key: 'actions',
+                  align: 'right',
+                  render: (_, lead) => {
+                    const items = [
+                      {
+                        key: 'view',
+                        label: 'View Application',
+                        icon: <Eye size={13} />,
+                        onClick: () => setSelectedLead(lead),
+                      },
+                      ...(lead.client?.phone
+                        ? [
+                            {
+                              key: 'whatsapp',
+                              label: (
+                                <a
+                                  href={`https://wa.me/91${lead.client.phone.replace(/\D/g, '')}?text=${encodeURIComponent(
+                                    `Hello ${lead.client.name}, thank you for enrolling in AuroYali's ${lead.workshopTitle || 'Workshop'}. We are pleased to confirm your interest.`
+                                  )}`}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                >
+                                  WhatsApp
+                                </a>
+                              ),
+                              icon: <Send size={13} className="text-emerald-600" />,
+                            },
+                          ]
+                        : []),
+                      ...(lead.client?.email
+                        ? [
+                            {
+                              key: 'email',
+                              label: (
+                                <a
+                                  href={`mailto:${lead.client.email}?subject=${encodeURIComponent(
+                                    `AuroYali Workshop Enrollment - ${lead.workshopTitle || 'Cohort Details'}`
+                                  )}`}
+                                >
+                                  Send Email
+                                </a>
+                              ),
+                              icon: <Mail size={13} />,
+                            },
+                          ]
+                        : []),
+                      { type: 'divider' },
+                      {
+                        key: 'delete',
+                        danger: true,
+                        label: 'Delete Inquiry',
+                        icon: <Trash2 size={13} />,
+                        onClick: () => setDeletingTarget(lead),
+                      },
+                    ];
 
-                      {/* Scheduled Cohort / Batch */}
-                      <td className="py-4 px-4 whitespace-nowrap">
-                        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl border text-[11px] font-mono font-bold bg-purple-500/10 text-purple-900 border-purple-500/25">
-                          <Calendar size={11} className="text-purple-700 shrink-0" />
-                          <span>{displayBatch}</span>
-                        </div>
-                      </td>
-
-                      {/* Applicant Profession */}
-                      <td className="py-4 px-4 whitespace-nowrap">
-                        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] font-mono text-[#524336] bg-[#FAF7F2] border-[#E5D7C5]">
-                          <Briefcase size={11} className="text-[#865430] shrink-0" />
-                          <span>{applicantProfession}</span>
-                        </div>
-                      </td>
-
-                      {/* Pipeline Status Dropdown */}
-                      <td className="py-4 px-4 whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
-                        <div className="relative inline-block">
-                          <select
-                            value={lead.status}
-                            onChange={(e) => handleStatusChange(lead.id, e.target.value, e)}
-                            className={`appearance-none pl-2.5 pr-7 py-1.5 rounded-xl border text-[11px] font-mono uppercase tracking-wider font-bold cursor-pointer transition-all focus:outline-none ${statusObj.color}`}
-                          >
-                            {LEAD_STATUSES.map((st) => (
-                              <option key={st.id} value={st.id} className="bg-white text-[#2F1F13] font-body text-xs">
-                                {st.label}
-                              </option>
-                            ))}
-                          </select>
-                          <ChevronDown size={12} className="absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none opacity-60" />
-                        </div>
-                      </td>
-
-                      {/* Received Date */}
-                      <td className="py-4 px-4 whitespace-nowrap">
-                        <div className="text-[11px] font-mono text-[#524336]">
-                          <span className="block font-semibold text-[#2F1F13]">
-                            {formatRelativeTime(lead.createdAt)}
-                          </span>
-                          <span className="text-[10px] text-[#865430]/70">
-                            {new Date(lead.createdAt).toLocaleDateString('en-IN', { month: 'short', day: 'numeric' })}
-                          </span>
-                        </div>
-                      </td>
-
-                      {/* Row Actions Menu */}
-                      <td className="py-4 px-4 sm:px-5 text-right whitespace-nowrap relative" onClick={(e) => e.stopPropagation()}>
-                        <div className="relative inline-block text-left">
+                    return (
+                      <div onClick={(e) => e.stopPropagation()}>
+                        <Dropdown menu={{ items }} trigger={['click']} placement="bottomRight">
                           <button
                             type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setOpenActionMenuId(openActionMenuId === lead.id ? null : lead.id);
-                            }}
-                            className={`w-8 h-8 inline-flex items-center justify-center rounded-xl border transition-all cursor-pointer ${
-                              openActionMenuId === lead.id
-                                ? 'bg-purple-700 text-white border-purple-700 shadow-sm'
-                                : 'text-[#865430] hover:text-purple-800 bg-white hover:bg-[#FAF7F2] border-[#E5D7C5]'
-                            }`}
+                            className="w-8 h-8 inline-flex items-center justify-center rounded-xl border text-[#865430] hover:text-purple-800 bg-white hover:bg-[#FAF7F2] border-[#E5D7C5] transition-all cursor-pointer"
                             title="Actions menu"
                           >
                             <MoreVertical size={15} />
                           </button>
-
-                          {openActionMenuId === lead.id && (
-                            <div
-                              onClick={(e) => e.stopPropagation()}
-                              className={`absolute right-0 z-40 w-44 bg-white rounded-xl shadow-xl border border-[#E5D7C5] py-1 text-xs font-mono text-[#2F1F13] divide-y divide-[#F5EFE6] ${
-                                index >= filteredLeads.length - 2 && filteredLeads.length >= 3
-                                  ? 'bottom-full mb-1.5'
-                                  : 'top-full mt-1.5'
-                              }`}
-                            >
-                              <div className="py-1">
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setOpenActionMenuId(null);
-                                    setSelectedLead(lead);
-                                  }}
-                                  className="w-full flex items-center gap-2.5 px-3 py-2 text-[#524336] hover:text-purple-800 hover:bg-[#FAF7F2] transition-colors cursor-pointer text-left"
-                                >
-                                  <Eye size={13} className="text-[#865430]" />
-                                  <span>View Application</span>
-                                </button>
-
-                                {lead.client?.phone && (
-                                  <a
-                                    href={`https://wa.me/91${lead.client.phone.replace(/\D/g, '')}?text=${encodeURIComponent(
-                                      `Hello ${lead.client.name}, thank you for enrolling in AuroYali's ${lead.workshopTitle || 'Workshop'}. We are pleased to confirm your interest.`
-                                    )}`}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    onClick={() => setOpenActionMenuId(null)}
-                                    className="flex items-center gap-2.5 px-3 py-2 text-emerald-700 hover:bg-emerald-500/10 transition-colors text-left"
-                                  >
-                                    <Send size={13} className="text-emerald-600" />
-                                    <span>WhatsApp</span>
-                                  </a>
-                                )}
-
-                                {lead.client?.email && (
-                                  <a
-                                    href={`mailto:${lead.client.email}?subject=${encodeURIComponent(
-                                      `AuroYali Workshop Enrollment - ${lead.workshopTitle || 'Cohort Details'}`
-                                    )}`}
-                                    onClick={() => setOpenActionMenuId(null)}
-                                    className="flex items-center gap-2.5 px-3 py-2 text-[#524336] hover:text-purple-800 hover:bg-[#FAF7F2] transition-colors text-left"
-                                  >
-                                    <Mail size={13} className="text-[#865430]" />
-                                    <span>Send Email</span>
-                                  </a>
-                                )}
-                              </div>
-
-                              <div className="py-1">
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setOpenActionMenuId(null);
-                                    setDeletingTarget(lead);
-                                  }}
-                                  className="w-full flex items-center gap-2.5 px-3 py-2 text-red-600 hover:bg-red-50 transition-colors cursor-pointer text-left font-medium"
-                                >
-                                  <Trash2 size={13} className="text-red-500" />
-                                  <span>Delete Inquiry</span>
-                                </button>
-                              </div>
-                            </div>
-                          )}
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+                        </Dropdown>
+                      </div>
+                    );
+                  },
+                },
+              ]}
+            />
+          </ConfigProvider>
         ) : (
           /* ================================================================ */
-          /* TABLE B: DEDICATED CONTACT LEADS TABLE                           */
+          /* TABLE B: ANT DESIGN CONTACT LEADS TABLE                          */
           /* ================================================================ */
-          <div className="overflow-x-auto min-h-[300px]">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="border-b border-[#E5D7C5] bg-[#FAF7F2]/80 text-[#865430] text-[10px] font-mono uppercase tracking-wider font-semibold">
-                  <th className="py-3.5 px-4 sm:px-5">Client Contact</th>
-                  <th className="py-3.5 px-4">Service Requested</th>
-                  <th className="py-3.5 px-4 min-w-[240px]">Project Scope & Notes</th>
-                  <th className="py-3.5 px-4">Status</th>
-                  <th className="py-3.5 px-4">Received</th>
-                  <th className="py-3.5 px-4 sm:px-5 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#E5D7C5]/60 text-xs text-[#2F1F13]">
-                {filteredLeads.map((lead, index) => {
-                  const statusObj = LEAD_STATUSES.find(s => s.id === lead.status) || LEAD_STATUSES[0];
-                  const initials = getInitials(lead.client?.name);
-                  const serviceBadge = getServiceBadge(lead.projectDetails?.service || lead.title);
-                  const ServiceIcon = serviceBadge.icon;
-
-                  return (
-                    <tr
-                      key={lead.id}
-                      onClick={() => setSelectedLead(lead)}
-                      className={`hover:bg-[#FAF7F2]/60 transition-colors cursor-pointer group ${
-                        lead.status === 'new' ? 'bg-emerald-500/[0.03]' : ''
-                      }`}
-                    >
-                      {/* Client Contact */}
-                      <td className="py-4 px-4 sm:px-5">
-                        <div className="flex items-center gap-3">
-                          <div className={`w-9 h-9 rounded-xl flex items-center justify-center font-mono font-bold text-xs shrink-0 ${
-                            lead.priority === 'urgent'
-                              ? 'bg-red-500/15 text-red-700 border border-red-500/25'
-                              : 'bg-[#FAF7F2] text-[#865430] border border-[#E5D7C5]'
-                          }`}>
-                            {initials}
-                          </div>
-                          <div className="min-w-0">
-                            <div className="flex items-center gap-2">
-                              <span className="font-heading font-bold text-sm text-[#2F1F13] group-hover:text-[#B5532F] transition-colors truncate">
-                                {lead.client?.name || 'Inbound Prospect'}
-                              </span>
-                              {lead.priority === 'urgent' && (
-                                <span className="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold uppercase tracking-wider bg-red-500/15 text-red-700 border border-red-500/25 shrink-0">
-                                  Urgent
-                                </span>
-                              )}
-                              {lead.priority === 'high' && (
-                                <span className="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold uppercase tracking-wider bg-amber-500/15 text-amber-700 border border-amber-500/25 shrink-0">
-                                  High
-                                </span>
-                              )}
-                            </div>
-                            
-                            <div className="flex items-center gap-3 text-[11px] text-[#524336] mt-0.5 flex-wrap">
-                              {lead.client?.phone && (
-                                <span className="flex items-center gap-1 font-mono text-[#524336]">
-                                  <Phone size={10} className="text-[#865430]" />
-                                  {lead.client.phone}
-                                </span>
-                              )}
-                              {lead.client?.email && (
-                                <span className="font-mono text-[#865430]/70 truncate max-w-[170px]">
-                                  {lead.client.email}
-                                </span>
-                              )}
-                            </div>
-                          </div>
+          <ConfigProvider
+            theme={{
+              token: {
+                colorPrimary: '#B5532F',
+                borderRadius: 12,
+                colorBgContainer: '#FFFFFF',
+                colorBorderSecondary: '#E5D7C5',
+              },
+              components: {
+                Table: {
+                  headerBg: '#FAF7F2',
+                  headerColor: '#865430',
+                  rowHoverBg: '#FAF7F2',
+                  borderColor: '#E5D7C5',
+                },
+              },
+            }}
+          >
+            <Table
+              rowKey="id"
+              dataSource={filteredLeads}
+              scroll={{ x: 920 }}
+              pagination={{
+                pageSize: 10,
+                showSizeChanger: true,
+                showTotal: (total, range) => `${range[0]}–${range[1]} of ${total} inquiries`,
+              }}
+              onRow={(record) => ({
+                onClick: () => setSelectedLead(record),
+                className: `cursor-pointer ${record.status === 'new' ? 'bg-emerald-500/[0.02]' : ''}`,
+              })}
+              columns={[
+                {
+                  title: 'Client Contact',
+                  key: 'contact',
+                  sorter: (a, b) => (a.client?.name || '').localeCompare(b.client?.name || ''),
+                  filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }) => (
+                    <div className="p-3 w-64 space-y-2.5" onKeyDown={(e) => e.stopPropagation()}>
+                      <Input
+                        placeholder="Search name, email, phone..."
+                        value={selectedKeys[0]}
+                        onChange={(e) => setSelectedKeys(e.target.value ? [e.target.value] : [])}
+                        onPressEnter={() => confirm()}
+                        allowClear
+                      />
+                      <Space>
+                        <Button type="primary" size="small" onClick={() => confirm()}>
+                          Search
+                        </Button>
+                        <Button
+                          size="small"
+                          onClick={() => {
+                            clearFilters?.();
+                            confirm();
+                          }}
+                        >
+                          Reset
+                        </Button>
+                      </Space>
+                    </div>
+                  ),
+                  filterIcon: (filtered) => (
+                    <Search size={13} className={filtered ? 'text-[#B5532F]' : 'text-[#865430]/70'} />
+                  ),
+                  onFilter: (value, record) => {
+                    const q = String(value).toLowerCase();
+                    return (
+                      (record.client?.name || '').toLowerCase().includes(q) ||
+                      (record.client?.email || '').toLowerCase().includes(q) ||
+                      (record.client?.phone || '').toLowerCase().includes(q)
+                    );
+                  },
+                  render: (_, lead) => {
+                    const initials = getInitials(lead.client?.name);
+                    return (
+                      <div className="flex items-center gap-3">
+                        <div className={`w-9 h-9 rounded-xl flex items-center justify-center font-mono font-bold text-xs shrink-0 ${
+                          lead.priority === 'urgent'
+                            ? 'bg-red-500/15 text-red-700 border border-red-500/25'
+                            : 'bg-[#FAF7F2] text-[#865430] border border-[#E5D7C5]'
+                        }`}>
+                          {initials}
                         </div>
-                      </td>
-
-                      {/* Service Requested */}
-                      <td className="py-4 px-4 whitespace-nowrap">
-                        <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl border text-[11px] font-mono font-bold ${serviceBadge.style}`}>
-                          <ServiceIcon size={12} />
-                          <span>{serviceBadge.label}</span>
-                        </span>
-                      </td>
-
-                      {/* Project Scope & Notes */}
-                      <td className="py-4 px-4">
-                        <div className="space-y-1 max-w-[280px]">
-                          <p className="text-xs text-[#524336] line-clamp-2 leading-relaxed font-light">
-                            {lead.message || 'No project description provided.'}
-                          </p>
-                          <div className="flex items-center gap-2 flex-wrap">
-                            {lead.projectDetails?.budget && (
-                              <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded bg-[#FAF7F2] border border-[#E5D7C5] text-[#865430]">
-                                {lead.projectDetails.budget}
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2">
+                            <span className="font-heading font-bold text-sm text-[#2F1F13] truncate">
+                              {lead.client?.name || 'Inbound Prospect'}
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-3 text-[11px] text-[#524336] mt-0.5 flex-wrap">
+                            {lead.client?.phone && (
+                              <span className="flex items-center gap-1 font-mono text-[#524336]">
+                                <Phone size={10} className="text-[#865430]" />
+                                {lead.client.phone}
                               </span>
                             )}
-                            {lead.projectDetails?.timeline && (
-                              <span className="text-[10px] font-mono text-[#865430]/80">
-                                {lead.projectDetails.timeline}
+                            {lead.client?.email && (
+                              <span className="font-mono text-[#865430]/70 truncate max-w-[170px]">
+                                {lead.client.email}
                               </span>
                             )}
                           </div>
                         </div>
-                      </td>
-
-                      {/* Pipeline Status Dropdown */}
-                      <td className="py-4 px-4 whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
-                        <div className="relative inline-block">
-                          <select
-                            value={lead.status}
-                            onChange={(e) => handleStatusChange(lead.id, e.target.value, e)}
-                            className={`appearance-none pl-2.5 pr-7 py-1.5 rounded-xl border text-[11px] font-mono uppercase tracking-wider font-bold cursor-pointer transition-all focus:outline-none ${statusObj.color}`}
-                          >
-                            {LEAD_STATUSES.map((st) => (
-                              <option key={st.id} value={st.id} className="bg-white text-[#2F1F13] font-body text-xs">
-                                {st.label}
-                              </option>
-                            ))}
-                          </select>
-                          <ChevronDown size={12} className="absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none opacity-60" />
-                        </div>
-                      </td>
-
-                      {/* Received Date */}
-                      <td className="py-4 px-4 whitespace-nowrap">
-                        <div className="text-[11px] font-mono text-[#524336]">
-                          <span className="block font-semibold text-[#2F1F13]">
-                            {formatRelativeTime(lead.createdAt)}
+                      </div>
+                    );
+                  },
+                },
+                {
+                  title: 'Service Requested',
+                  key: 'service',
+                  filters: CONTACT_SERVICES.map((s) => ({ text: s, value: s })),
+                  filterSearch: true,
+                  onFilter: (value, record) =>
+                    (record.projectDetails?.service || record.title || '')
+                      .toLowerCase()
+                      .includes(String(value).toLowerCase()),
+                  render: (_, lead) => {
+                    const serviceBadge = getServiceBadge(lead.projectDetails?.service || lead.title);
+                    const ServiceIcon = serviceBadge.icon;
+                    return (
+                      <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl border text-[11px] font-mono font-bold whitespace-nowrap ${serviceBadge.style}`}>
+                        <ServiceIcon size={12} />
+                        <span>{serviceBadge.label}</span>
+                      </span>
+                    );
+                  },
+                },
+                {
+                  title: 'Project Scope & Notes',
+                  key: 'scope',
+                  filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }) => (
+                    <div className="p-3 w-64 space-y-2.5" onKeyDown={(e) => e.stopPropagation()}>
+                      <Input
+                        placeholder="Search message, budget, timeline..."
+                        value={selectedKeys[0]}
+                        onChange={(e) => setSelectedKeys(e.target.value ? [e.target.value] : [])}
+                        onPressEnter={() => confirm()}
+                        allowClear
+                      />
+                      <Space>
+                        <Button type="primary" size="small" onClick={() => confirm()}>
+                          Search
+                        </Button>
+                        <Button
+                          size="small"
+                          onClick={() => {
+                            clearFilters?.();
+                            confirm();
+                          }}
+                        >
+                          Reset
+                        </Button>
+                      </Space>
+                    </div>
+                  ),
+                  filterIcon: (filtered) => (
+                    <Search size={13} className={filtered ? 'text-[#B5532F]' : 'text-[#865430]/70'} />
+                  ),
+                  onFilter: (value, record) => {
+                    const q = String(value).toLowerCase();
+                    return (
+                      (record.message || '').toLowerCase().includes(q) ||
+                      (record.projectDetails?.budget || '').toLowerCase().includes(q) ||
+                      (record.projectDetails?.timeline || '').toLowerCase().includes(q)
+                    );
+                  },
+                  render: (_, lead) => (
+                    <div className="space-y-1 max-w-[280px]">
+                      <p className="text-xs text-[#524336] line-clamp-2 leading-relaxed font-light">
+                        {lead.message || 'No project description provided.'}
+                      </p>
+                      <div className="flex items-center gap-2 flex-wrap">
+                        {lead.projectDetails?.budget && (
+                          <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded bg-[#FAF7F2] border border-[#E5D7C5] text-[#865430]">
+                            {lead.projectDetails.budget}
                           </span>
-                          <span className="text-[10px] text-[#865430]/70">
-                            {new Date(lead.createdAt).toLocaleDateString('en-IN', { month: 'short', day: 'numeric' })}
+                        )}
+                        {lead.projectDetails?.timeline && (
+                          <span className="text-[10px] font-mono text-[#865430]/80">
+                            {lead.projectDetails.timeline}
                           </span>
-                        </div>
-                      </td>
+                        )}
+                      </div>
+                    </div>
+                  ),
+                },
+                {
+                  title: 'Status',
+                  key: 'status',
+                  filters: LEAD_STATUSES.map((s) => ({ text: s.label, value: s.id })),
+                  onFilter: (value, record) => record.status === value,
+                  render: (_, lead) => {
+                    const statusObj = LEAD_STATUSES.find((s) => s.id === lead.status) || LEAD_STATUSES[0];
+                    return (
+                      <div onClick={(e) => e.stopPropagation()} className="relative inline-block">
+                        <select
+                          value={lead.status}
+                          onChange={(e) => handleStatusChange(lead.id, e.target.value, e)}
+                          className={`appearance-none pl-2.5 pr-7 py-1.5 rounded-xl border text-[11px] font-mono uppercase tracking-wider font-bold cursor-pointer transition-all focus:outline-none ${statusObj.color}`}
+                        >
+                          {LEAD_STATUSES.map((st) => (
+                            <option key={st.id} value={st.id} className="bg-white text-[#2F1F13] font-body text-xs">
+                              {st.label}
+                            </option>
+                          ))}
+                        </select>
+                        <ChevronDown size={12} className="absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none opacity-60" />
+                      </div>
+                    );
+                  },
+                },
+                {
+                  title: 'Actions',
+                  key: 'actions',
+                  align: 'right',
+                  render: (_, lead) => {
+                    const items = [
+                      {
+                        key: 'view',
+                        label: 'View Details',
+                        icon: <Eye size={13} />,
+                        onClick: () => setSelectedLead(lead),
+                      },
+                      ...(lead.client?.phone
+                        ? [
+                            {
+                              key: 'whatsapp',
+                              label: (
+                                <a
+                                  href={`https://wa.me/91${lead.client.phone.replace(/\D/g, '')}?text=${encodeURIComponent(
+                                    `Hello ${lead.client.name}, thank you for contacting AuroYali regarding your ${lead.projectDetails?.service || 'inquiry'}.`
+                                  )}`}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                >
+                                  WhatsApp
+                                </a>
+                              ),
+                              icon: <Send size={13} className="text-emerald-600" />,
+                            },
+                          ]
+                        : []),
+                      ...(lead.client?.email
+                        ? [
+                            {
+                              key: 'email',
+                              label: (
+                                <a
+                                  href={`mailto:${lead.client.email}?subject=${encodeURIComponent(
+                                    `AuroYali Inquiry Response - ${lead.projectDetails?.service || 'Contact Inquiry'}`
+                                  )}`}
+                                >
+                                  Send Email
+                                </a>
+                              ),
+                              icon: <Mail size={13} />,
+                            },
+                          ]
+                        : []),
+                      { type: 'divider' },
+                      {
+                        key: 'delete',
+                        danger: true,
+                        label: 'Delete Lead',
+                        icon: <Trash2 size={13} />,
+                        onClick: () => setDeletingTarget(lead),
+                      },
+                    ];
 
-                      {/* Row Actions Menu */}
-                      <td className="py-4 px-4 sm:px-5 text-right whitespace-nowrap relative" onClick={(e) => e.stopPropagation()}>
-                        <div className="relative inline-block text-left">
+                    return (
+                      <div onClick={(e) => e.stopPropagation()}>
+                        <Dropdown menu={{ items }} trigger={['click']} placement="bottomRight">
                           <button
                             type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setOpenActionMenuId(openActionMenuId === lead.id ? null : lead.id);
-                            }}
-                            className={`w-8 h-8 inline-flex items-center justify-center rounded-xl border transition-all cursor-pointer ${
-                              openActionMenuId === lead.id
-                                ? 'bg-[#B5532F] text-white border-[#B5532F] shadow-sm'
-                                : 'text-[#865430] hover:text-[#B5532F] bg-white hover:bg-[#FAF7F2] border-[#E5D7C5]'
-                            }`}
+                            className="w-8 h-8 inline-flex items-center justify-center rounded-xl border text-[#865430] hover:text-[#B5532F] bg-white hover:bg-[#FAF7F2] border-[#E5D7C5] transition-all cursor-pointer"
                             title="Actions menu"
                           >
                             <MoreVertical size={15} />
                           </button>
-
-                          {openActionMenuId === lead.id && (
-                            <div
-                              onClick={(e) => e.stopPropagation()}
-                              className={`absolute right-0 z-40 w-44 bg-white rounded-xl shadow-xl border border-[#E5D7C5] py-1 text-xs font-mono text-[#2F1F13] divide-y divide-[#F5EFE6] ${
-                                index >= filteredLeads.length - 2 && filteredLeads.length >= 3
-                                  ? 'bottom-full mb-1.5'
-                                  : 'top-full mt-1.5'
-                              }`}
-                            >
-                              <div className="py-1">
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setOpenActionMenuId(null);
-                                    setSelectedLead(lead);
-                                  }}
-                                  className="w-full flex items-center gap-2.5 px-3 py-2 text-[#524336] hover:text-[#B5532F] hover:bg-[#FAF7F2] transition-colors cursor-pointer text-left"
-                                >
-                                  <Eye size={13} className="text-[#865430]" />
-                                  <span>View Details</span>
-                                </button>
-
-                                {lead.client?.phone && (
-                                  <a
-                                    href={`https://wa.me/91${lead.client.phone.replace(/\D/g, '')}?text=${encodeURIComponent(
-                                      `Hello ${lead.client.name}, thank you for contacting AuroYali regarding your ${lead.projectDetails?.service || 'inquiry'}.`
-                                    )}`}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    onClick={() => setOpenActionMenuId(null)}
-                                    className="flex items-center gap-2.5 px-3 py-2 text-emerald-700 hover:bg-emerald-500/10 transition-colors text-left"
-                                  >
-                                    <Send size={13} className="text-emerald-600" />
-                                    <span>WhatsApp</span>
-                                  </a>
-                                )}
-
-                                {lead.client?.email && (
-                                  <a
-                                    href={`mailto:${lead.client.email}?subject=${encodeURIComponent(
-                                      `AuroYali Inquiry Response - ${lead.projectDetails?.service || 'Contact Inquiry'}`
-                                    )}`}
-                                    onClick={() => setOpenActionMenuId(null)}
-                                    className="flex items-center gap-2.5 px-3 py-2 text-[#524336] hover:text-[#B5532F] hover:bg-[#FAF7F2] transition-colors text-left"
-                                  >
-                                    <Mail size={13} className="text-[#865430]" />
-                                    <span>Send Email</span>
-                                  </a>
-                                )}
-                              </div>
-
-                              <div className="py-1">
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setOpenActionMenuId(null);
-                                    setDeletingTarget(lead);
-                                  }}
-                                  className="w-full flex items-center gap-2.5 px-3 py-2 text-red-600 hover:bg-red-50 transition-colors cursor-pointer text-left font-medium"
-                                >
-                                  <Trash2 size={13} className="text-red-500" />
-                                  <span>Delete Lead</span>
-                                </button>
-                              </div>
-                            </div>
-                          )}
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+                        </Dropdown>
+                      </div>
+                    );
+                  },
+                },
+              ]}
+            />
+          </ConfigProvider>
         )}
       </div>
 
@@ -1190,7 +1189,7 @@ export function AdminLeads({ initialTab = 'contact' }) {
       {/* 7. DELETE CONFIRMATION MODAL */}
       <AnimatePresence>
         {deletingTarget && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+          <div className="fixed inset-0 !mt-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
             <motion.div
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
@@ -1236,7 +1235,7 @@ export function AdminLeads({ initialTab = 'contact' }) {
       {/* 8. RESET DEFAULT CONFIRMATION MODAL */}
       <AnimatePresence>
         {isResetConfirmOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+          <div className="fixed inset-0 !mt-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
             <motion.div
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
@@ -1329,9 +1328,9 @@ function LeadDetailDrawer({
   const serviceBadge = getServiceBadge(lead.projectDetails?.service || lead.title);
   const ServiceIcon = serviceBadge.icon;
 
-  return (
+  const content = (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-black/50 backdrop-blur-xs"
+      className="fixed inset-0 !mt-0 z-[100] flex justify-end bg-black/50 backdrop-blur-xs"
       data-lenis-prevent
       onClick={onClose}
     >
@@ -1494,7 +1493,7 @@ function LeadDetailDrawer({
                       <span className="text-[10px] font-mono uppercase text-[#865430] block">Training Venue & Soil Lab</span>
                       <div className="flex items-center gap-1.5 text-[#2F1F13] font-semibold mt-0.5">
                         <MapPin size={12} className="text-purple-700 shrink-0" />
-                        <span>{lead.location || WORKSHOP_DETAILS[lead.workshopTitle]?.location || 'AuroYali Soil Lab & Block Yard, Auroville'}</span>
+                        <span>{WORKSHOP_DETAILS[lead.workshopTitle]?.location || 'AuroYali Soil Lab & Block Yard, Auroville'}</span>
                       </div>
                     </div>
 
@@ -1715,6 +1714,8 @@ function LeadDetailDrawer({
       </motion.div>
     </div>
   );
+
+  return typeof document !== 'undefined' ? createPortal(content, document.body) : content;
 }
 
 // ============================================================================
@@ -1731,6 +1732,7 @@ function NewLeadModal({ onClose, onSave, defaultCategory = 'contact' }) {
     email: '',
     city: '',
     service: CONTACT_SERVICES[0] || 'Block making',
+    customService: '',
     workshopTitle: initialWorkshop,
     batch: initialDetail.dates || '02 – 05 December 2026',
     fee: initialDetail.fee || '₹14,000',
@@ -1772,6 +1774,10 @@ function NewLeadModal({ onClose, onSave, defaultCategory = 'contact' }) {
       newErrors.phone = 'Either phone or email is required';
     }
 
+    if (leadCategory === 'contact' && formData.service === 'Other' && !formData.customService.trim()) {
+      newErrors.customService = 'Please specify the service';
+    }
+
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
       return;
@@ -1800,15 +1806,17 @@ function NewLeadModal({ onClose, onSave, defaultCategory = 'contact' }) {
         status: formData.status
       });
     } else {
+      const resolvedService =
+        formData.service === 'Other' ? formData.customService.trim() : formData.service;
       onSave({
         category: 'contact',
         source: 'Admin Manual Entry (Contact Page)',
-        title: `${formData.service} Inquiry`,
+        title: `${resolvedService} Inquiry`,
         name: formData.name,
         email: formData.email,
         phone: formData.phone,
         clientLocation: formData.city,
-        service: formData.service,
+        service: resolvedService,
         message: formData.message,
         priority: formData.priority,
         status: formData.status
@@ -1833,7 +1841,7 @@ function NewLeadModal({ onClose, onSave, defaultCategory = 'contact' }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs"
+      className="fixed inset-0 !mt-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs"
       data-lenis-prevent
       onClick={onClose}
     >
@@ -1997,6 +2005,24 @@ function NewLeadModal({ onClose, onSave, defaultCategory = 'contact' }) {
                   </button>
                 ))}
               </div>
+
+              {formData.service === 'Other' && (
+                <div className="mt-2.5">
+                  <input
+                    type="text"
+                    name="customService"
+                    value={formData.customService}
+                    onChange={handleChange}
+                    placeholder="Specify custom service..."
+                    className={`w-full px-3.5 py-2.5 rounded-xl bg-[#FAF7F2] border text-sm text-[#2F1F13] focus:outline-none focus:bg-white ${
+                      errors.customService ? 'border-red-500' : 'border-[#E5D7C5] focus:border-[#B5532F]'
+                    }`}
+                  />
+                  {errors.customService && (
+                    <p className="text-[11px] font-mono text-red-600 mt-1">{errors.customService}</p>
+                  )}
+                </div>
+              )}
             </div>
           )}
 

@@ -24,51 +24,12 @@ import {
 } from 'lucide-react';
 import {
   getProjectBySlug,
-  saveProject
+  saveProject,
+  subscribeToProjects
 } from '../../services/projectStore';
+import { uploadImageOrDataUrl } from '../../services/apiClient';
 
-// Helper to read and compress local image files to safe base64 Data URLs
-const readImageFileAsDataUrl = (file) => {
-  return new Promise((resolve, reject) => {
-    if (!file) return reject(new Error('No file provided'));
-    if (!file.type.startsWith('image/')) {
-      return reject(new Error('Please select a valid image file (PNG, JPG, WebP)'));
-    }
-
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const img = new Image();
-      img.onload = () => {
-        const maxDimension = 1600;
-        let width = img.width;
-        let height = img.height;
-
-        if (width > maxDimension || height > maxDimension) {
-          if (width > height) {
-            height = Math.round((height * maxDimension) / width);
-            width = maxDimension;
-          } else {
-            width = Math.round((width * maxDimension) / height);
-            height = maxDimension;
-          }
-        }
-
-        const canvas = document.createElement('canvas');
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, width, height);
-
-        const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.85);
-        resolve(compressedDataUrl);
-      };
-      img.onerror = () => resolve(e.target.result);
-      img.src = e.target.result;
-    };
-    reader.onerror = () => reject(new Error('Failed to read image file'));
-    reader.readAsDataURL(file);
-  });
-};
+const readImageFileAsDataUrl = (file) => uploadImageOrDataUrl(file, 1600, 0.85);
 
 
 
@@ -115,12 +76,15 @@ export function AdminProjectForm() {
     materials: [],
     about: '',
     status: 'Published',
+    projectStage: 'Completed',
     featured: false
   });
 
   // Load project if in edit mode
   useEffect(() => {
-    if (id) {
+    if (!id) return undefined;
+
+    const loadProject = () => {
       const existing = getProjectBySlug(id);
       if (existing) {
         setFormData({
@@ -141,10 +105,21 @@ export function AdminProjectForm() {
           materials: Array.isArray(existing.materials) ? existing.materials : [],
           about: existing.about || '',
           status: existing.status || 'Published',
+          projectStage: existing.projectStage || existing.specs?.projectStage || 'Completed',
           featured: Boolean(existing.featured)
         });
+        return true;
       }
+      return false;
+    };
+
+    if (!loadProject()) {
+      const unsubscribe = subscribeToProjects(() => {
+        loadProject();
+      });
+      return () => unsubscribe();
     }
+    return undefined;
   }, [id]);
 
   const handleTitleChange = (val) => {
@@ -518,6 +493,31 @@ export function AdminProjectForm() {
                   onChange={(e) => setFormData({ ...formData, year: e.target.value })}
                   className="w-full px-4 py-3 rounded-xl bg-[#FAF7F2] border border-[#E5D7C5] text-xs sm:text-sm text-[#2F1F13] focus:outline-none focus:ring-2 focus:ring-[#B5532F]/40"
                 />
+              </div>
+
+              {/* Project Stage (Ongoing vs Completed) */}
+              <div className="space-y-1.5">
+                <label className="text-xs font-mono uppercase tracking-wider text-[#524336] font-semibold">
+                  Project Stage
+                </label>
+                <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-[#FAF7F2] border border-[#E5D7C5]">
+                  {['Ongoing', 'Completed'].map((stage) => (
+                    <button
+                      key={stage}
+                      type="button"
+                      onClick={() => setFormData({ ...formData, projectStage: stage })}
+                      className={`py-2 px-3 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer ${
+                        formData.projectStage === stage
+                          ? stage === 'Ongoing'
+                            ? 'bg-[#B5532F] text-white shadow-2xs'
+                            : 'bg-[#4F5D3F] text-white shadow-2xs'
+                          : 'text-[#524336] hover:text-[#2F1F13]'
+                      }`}
+                    >
+                      {stage}
+                    </button>
+                  ))}
+                </div>
               </div>
 
               {/* Construction Duration */}

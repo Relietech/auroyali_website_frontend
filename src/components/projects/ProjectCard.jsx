@@ -45,6 +45,20 @@ export function ProjectCard({ project, index = 0 }) {
           {project.category}
         </span>
 
+        {/* Top-Right Stage Badge (Ongoing / Completed) */}
+        <span
+          className={`absolute top-4 right-4 z-10 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider backdrop-blur-md shadow-xs ${
+            (project.projectStage || project.project_stage || project.specs?.projectStage || 'Completed') === 'Ongoing'
+              ? 'bg-[#B5532F]/90 text-white'
+              : 'bg-[#2F1F13]/80 text-[#FAF7F2]'
+          }`}
+        >
+          {(project.projectStage || project.project_stage || project.specs?.projectStage || 'Completed') === 'Ongoing' && (
+            <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
+          )}
+          {project.projectStage || project.project_stage || project.specs?.projectStage || 'Completed'}
+        </span>
+
         {/* Bottom Gradient Scrim Overlay */}
         <div className="project-card-scrim" aria-hidden="true" />
 

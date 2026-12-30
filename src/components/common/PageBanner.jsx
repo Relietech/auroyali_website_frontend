@@ -1,6 +1,4 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
-import { ChevronRight } from 'lucide-react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 
 export function PageBanner({
@@ -23,26 +21,14 @@ export function PageBanner({
         <img
           src={bgImage}
           alt={title}
-          className="w-full h-full object-cover object-center opacity-30 scale-110 transition-transform duration-1000 ease-out"
+          className="w-full h-full object-cover object-center scale-110 transition-transform duration-1000 ease-out"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-earth-950 via-earth-900/80 to-earth-900/60" />
       </motion.div>
 
       <motion.div 
         style={{ opacity: opacityText }}
         className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
       >
-        <motion.div 
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-          className="flex items-center space-x-2 text-xs uppercase tracking-widest text-stone-400 mb-4 font-mono"
-        >
-          <Link to="/" className="hover:text-clay transition-colors">Home</Link>
-          <ChevronRight size={12} className="text-stone-500" />
-          <span className="text-clay font-medium">{breadcrumb || title}</span>
-        </motion.div>
-
         <div className="max-w-3xl">
           <motion.span 
             initial={{ opacity: 0, y: 15 }}

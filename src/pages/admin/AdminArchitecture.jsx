@@ -332,14 +332,14 @@ export function AdminArchitecture() {
       {/* 1. PAGE TITLE & PRIMARY ACTIONS */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-[#E5D7C5]/60">
         <div>
-          <div className="flex items-center gap-2 mb-1">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#B5532F]/10 border border-[#B5532F]/20 text-[#B5532F] text-[10px] sm:text-xs font-mono font-bold uppercase tracking-wider">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 mb-2">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#B5532F]/10 border border-[#B5532F]/20 text-[#B5532F] text-[10px] sm:text-xs font-mono font-bold uppercase tracking-wider whitespace-nowrap shrink-0">
               <Compass size={11} />
               <span>Architecture Studio</span>
             </span>
-            <span className="text-xs font-mono text-[#865430]/70">•</span>
-            <span className="text-xs font-mono text-[#524336]/80">
-              Bioclimatic & Spatial Registry
+            <span className="hidden sm:inline text-xs font-mono text-[#865430]/70">•</span>
+            <span className="text-[11px] sm:text-xs font-mono text-[#524336]/80 whitespace-nowrap">
+              Bioclimatic &amp; Spatial Registry
             </span>
           </div>
 
@@ -352,25 +352,27 @@ export function AdminArchitecture() {
         </div>
 
         {/* Primary Action Buttons */}
-        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
           <Link
             to="/services/architecture"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-[#E5D7C5] hover:border-[#B5532F] text-[#2F1F13] hover:text-[#B5532F] text-xs font-mono uppercase tracking-wider font-semibold transition-all shadow-2xs active:scale-95"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-[#E5D7C5] hover:border-[#B5532F] text-[#2F1F13] hover:text-[#B5532F] text-[11px] sm:text-xs font-mono uppercase tracking-wider font-semibold transition-all shadow-2xs active:scale-95 whitespace-nowrap"
             title="Preview public architecture page"
           >
             <ExternalLink size={13} className="text-[#B5532F]" />
+            <span className="sm:hidden">View Page</span>
             <span className="hidden sm:inline">View Public Page</span>
           </Link>
 
           <button
             type="button"
             onClick={() => setResetConfirmOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-[#E5D7C5] text-[#865430] hover:text-[#B5532F] text-xs font-mono uppercase tracking-wider transition-all shadow-2xs active:scale-95 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-[#E5D7C5] text-[#865430] hover:text-[#B5532F] text-[11px] sm:text-xs font-mono uppercase tracking-wider transition-all shadow-2xs active:scale-95 cursor-pointer whitespace-nowrap"
             title="Reset to factory default architecture data"
           >
             <RotateCw size={13} />
+            <span className="sm:hidden">Reset</span>
             <span className="hidden sm:inline">Reset Defaults</span>
           </button>
         </div>
@@ -458,14 +460,14 @@ export function AdminArchitecture() {
 
       {/* TAB 1: HERO & BANNER */}
       {activeTab === 'hero' && (
-        <section className="bg-white rounded-2xl border border-[#E5D7C5] p-5 sm:p-7 shadow-xs space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E5D7C5]/60 pb-4">
-            <div>
-              <h2 className="font-heading text-lg font-bold text-[#2F1F13] flex items-center gap-2">
-                <ImageIcon size={18} className="text-[#B5532F]" />
-                <span>Page Banner & Hero Configuration</span>
+        <section className="bg-white rounded-2xl border border-[#E5D7C5] p-4 sm:p-7 shadow-xs space-y-4 sm:space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 border-b border-[#E5D7C5]/60 pb-3.5 sm:pb-4">
+            <div className="min-w-0">
+              <h2 className="font-heading text-base sm:text-lg font-bold text-[#2F1F13] flex items-center gap-2">
+                <ImageIcon size={17} className="text-[#B5532F] shrink-0" />
+                <span>Page Banner &amp; Hero Configuration</span>
               </h2>
-              <p className="text-xs text-[#524336] mt-0.5">
+              <p className="text-xs text-[#524336] mt-1 leading-relaxed">
                 Controls the top parallax banner with title, breadcrumb tag, and high-resolution backdrop.
               </p>
             </div>
@@ -473,16 +475,16 @@ export function AdminArchitecture() {
             <button
               type="button"
               onClick={handleSaveHero}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#B5532F] hover:bg-[#963A22] text-white font-mono text-xs uppercase tracking-wider font-semibold transition-all shadow-md cursor-pointer self-start sm:self-auto"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 sm:py-2 rounded-xl bg-[#B5532F] hover:bg-[#963A22] text-white font-mono text-xs uppercase tracking-wider font-semibold transition-all shadow-md cursor-pointer shrink-0"
             >
               <Save size={14} />
               <span>Save Banner</span>
             </button>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div className="lg:col-span-7 space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
+            <div className="lg:col-span-7 space-y-3.5 sm:space-y-4">
+              <div className="grid grid-cols-2 gap-3 sm:gap-4">
                 <div>
                   <label className="block text-[11px] font-mono uppercase text-[#524336] tracking-wider font-semibold mb-1.5">
                     Page Title *
@@ -498,7 +500,7 @@ export function AdminArchitecture() {
 
                 <div>
                   <label className="block text-[11px] font-mono uppercase text-[#524336] tracking-wider font-semibold mb-1.5">
-                    Breadcrumb Tag
+                    Eyebrow Tag
                   </label>
                   <input
                     type="text"
@@ -508,19 +510,6 @@ export function AdminArchitecture() {
                     className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF7F2] border border-[#E5D7C5] text-[#2F1F13] text-sm focus:outline-none focus:border-[#B5532F] focus:bg-white transition-colors"
                   />
                 </div>
-              </div>
-
-              <div>
-                <label className="block text-[11px] font-mono uppercase text-[#524336] tracking-wider font-semibold mb-1.5">
-                  Breadcrumb Text
-                </label>
-                <input
-                  type="text"
-                  value={heroForm.breadcrumb}
-                  onChange={(e) => setHeroForm({ ...heroForm, breadcrumb: e.target.value })}
-                  placeholder="e.g. Architecture"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF7F2] border border-[#E5D7C5] text-[#2F1F13] text-sm focus:outline-none focus:border-[#B5532F] focus:bg-white transition-colors"
-                />
               </div>
 
               <div>
@@ -538,12 +527,12 @@ export function AdminArchitecture() {
 
               {/* Image Selection (Upload or URL) */}
               <div className="space-y-3 pt-2">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                   <label className="text-[11px] font-mono uppercase text-[#524336] tracking-wider font-semibold flex items-center gap-1.5">
-                    <ImageIcon size={14} className="text-[#B5532F]" />
+                    <ImageIcon size={14} className="text-[#B5532F] shrink-0" />
                     <span>Banner Background Image</span>
                   </label>
-                  <div className="flex items-center gap-2.5">
+                  <div className="flex items-center justify-between sm:justify-end gap-2.5">
                     {heroForm.bgImage && (
                       <button
                         type="button"
@@ -551,7 +540,7 @@ export function AdminArchitecture() {
                           setHeroForm(prev => ({ ...prev, bgImage: '' }));
                           showToast('Banner background image deleted');
                         }}
-                        className="inline-flex items-center gap-1 text-[11px] font-mono text-rose-600 hover:text-rose-700 cursor-pointer transition-colors"
+                        className="inline-flex items-center gap-1 text-[11px] font-mono text-rose-600 hover:text-rose-700 cursor-pointer transition-colors whitespace-nowrap"
                         title="Delete banner image"
                       >
                         <Trash2 size={12} />
@@ -562,7 +551,7 @@ export function AdminArchitecture() {
                       <button
                         type="button"
                         onClick={() => setHeroImageInputMode('upload')}
-                        className={`px-3 py-1 rounded-md transition-colors cursor-pointer ${
+                        className={`px-3 py-1 rounded-md transition-colors cursor-pointer whitespace-nowrap ${
                           heroImageInputMode === 'upload' ? 'bg-[#B5532F] text-white font-bold shadow-xs' : 'text-[#524336] hover:text-[#2F1F13]'
                         }`}
                       >
@@ -571,7 +560,7 @@ export function AdminArchitecture() {
                       <button
                         type="button"
                         onClick={() => setHeroImageInputMode('url')}
-                        className={`px-3 py-1 rounded-md transition-colors cursor-pointer ${
+                        className={`px-3 py-1 rounded-md transition-colors cursor-pointer whitespace-nowrap ${
                           heroImageInputMode === 'url' ? 'bg-[#B5532F] text-white font-bold shadow-xs' : 'text-[#524336] hover:text-[#2F1F13]'
                         }`}
                       >
@@ -651,14 +640,14 @@ export function AdminArchitecture() {
 
                     {/* Active Uploaded Image Indicator */}
                     {heroForm.bgImage && (
-                      <div className="flex items-center justify-between p-3 rounded-xl bg-[#FAF7F2] border border-[#E5D7C5] gap-3">
-                        <div className="flex items-center gap-3 overflow-hidden">
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between p-3 rounded-xl bg-[#FAF7F2] border border-[#E5D7C5] gap-3">
+                        <div className="flex items-center gap-3 min-w-0">
                           <img
                             src={heroForm.bgImage}
                             alt="Active Hero Preview"
                             className="w-14 h-10 rounded-lg object-cover border border-[#E5D7C5] shrink-0"
                           />
-                          <div className="overflow-hidden">
+                          <div className="min-w-0">
                             <span className="text-xs font-mono text-[#2F1F13] font-bold block truncate">
                               Active Banner Photo
                             </span>
@@ -667,8 +656,8 @@ export function AdminArchitecture() {
                             </span>
                           </div>
                         </div>
-                        <div className="flex items-center gap-2 shrink-0">
-                          <label className="px-3 py-1.5 rounded-lg bg-white border border-[#E5D7C5] hover:border-[#B5532F] text-[11px] font-mono text-[#524336] hover:text-[#2F1F13] cursor-pointer transition-colors shadow-2xs">
+                        <div className="grid grid-cols-2 sm:flex items-center gap-2 w-full sm:w-auto shrink-0">
+                          <label className="inline-flex items-center justify-center px-3 py-1.5 rounded-lg bg-white border border-[#E5D7C5] hover:border-[#B5532F] text-[11px] font-mono text-[#524336] hover:text-[#2F1F13] cursor-pointer transition-colors shadow-2xs">
                             <span>Change</span>
                             <input
                               type="file"
@@ -683,7 +672,7 @@ export function AdminArchitecture() {
                               setHeroForm(prev => ({ ...prev, bgImage: '' }));
                               showToast('Banner image deleted');
                             }}
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 hover:bg-rose-100 text-[11px] font-mono cursor-pointer transition-colors"
+                            className="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 hover:bg-rose-100 text-[11px] font-mono cursor-pointer transition-colors"
                             title="Delete image"
                           >
                             <Trash2 size={13} />
@@ -707,10 +696,9 @@ export function AdminArchitecture() {
                   <img
                     src={heroForm.bgImage}
                     alt="Banner Preview"
-                    className="absolute inset-0 w-full h-full object-cover opacity-65"
+                    className="absolute inset-0 w-full h-full object-cover"
                   />
                 )}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent" />
                 
                 <div className="relative z-10 space-y-1.5">
                   <span className="inline-block px-2 py-0.5 rounded-full bg-[#B5532F] text-white text-[9px] font-mono uppercase tracking-widest font-bold">
@@ -855,18 +843,6 @@ export function AdminArchitecture() {
                   />
                 </div>
 
-                <div>
-                  <label className="block text-[11px] font-mono uppercase text-[#524336] tracking-wider font-semibold mb-1.5">
-                    Button Target Link
-                  </label>
-                  <input
-                    type="text"
-                    value={overviewForm.ctaLink}
-                    onChange={(e) => setOverviewForm({ ...overviewForm, ctaLink: e.target.value })}
-                    placeholder="/contact"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF7F2] border border-[#E5D7C5] text-[#2F1F13] text-xs font-mono focus:outline-none focus:border-[#B5532F] focus:bg-white"
-                  />
-                </div>
               </div>
             </div>
 
@@ -1114,21 +1090,30 @@ export function AdminArchitecture() {
               <div>
                 <h2 className="font-heading text-lg font-bold text-[#2F1F13] flex items-center gap-2">
                   <Compass size={18} className="text-[#B5532F]" />
-                  <span>Architectural Steps ({data.processSteps.length})</span>
+                  <span>Architectural Steps ({data.processSteps.length} / 6)</span>
                 </h2>
                 <p className="text-xs text-[#524336] mt-0.5">
-                  Cards presented in step-by-step sequence. Open in dedicated page to add or edit steps.
+                  Cards presented in step-by-step sequence (max 6 steps). Open in dedicated page to add or edit steps.
                 </p>
               </div>
 
               {/* Dedicated New Page Link */}
-              <Link
-                to="/admin/architecture/steps/new"
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#B5532F] hover:bg-[#963A22] text-white font-mono text-xs uppercase tracking-wider font-semibold transition-all shadow-md cursor-pointer self-start sm:self-auto"
-              >
-                <Plus size={15} />
-                <span>Add New Step</span>
-              </Link>
+              {data.processSteps.length >= 6 ? (
+                <span
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#FAF7F2] border border-[#E5D7C5] text-[#865430] font-mono text-xs uppercase tracking-wider font-semibold cursor-not-allowed self-start sm:self-auto"
+                  title="Maximum 6 steps reached. Delete a step to add a new one."
+                >
+                  <span>Max 6 Steps Reached</span>
+                </span>
+              ) : (
+                <Link
+                  to="/admin/architecture/steps/new"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#B5532F] hover:bg-[#963A22] text-white font-mono text-xs uppercase tracking-wider font-semibold transition-all shadow-md cursor-pointer self-start sm:self-auto"
+                >
+                  <Plus size={15} />
+                  <span>Add New Step</span>
+                </Link>
+              )}
             </div>
 
             {/* Grid of Steps */}
@@ -1220,16 +1205,16 @@ export function AdminArchitecture() {
       {activeTab === 'allied' && (
         <div className="space-y-6">
           {/* Section Header Editor */}
-          <section className="bg-white rounded-2xl border border-[#E5D7C5] p-5 sm:p-6 shadow-xs space-y-4">
-            <div className="flex items-center justify-between border-b border-[#E5D7C5]/60 pb-3">
+          <section className="bg-white rounded-2xl border border-[#E5D7C5] p-4 sm:p-6 shadow-xs space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-[#E5D7C5]/60 pb-3">
               <span className="font-heading text-sm font-bold text-[#2F1F13] flex items-center gap-2">
-                <Layers size={16} className="text-[#B5532F]" />
+                <Layers size={16} className="text-[#B5532F] shrink-0" />
                 <span>Allied Services Section Header</span>
               </span>
               <button
                 type="button"
                 onClick={handleSaveAlliedSectionHeader}
-                className="px-3 py-1.5 rounded-lg bg-[#FAF7F2] hover:bg-[#E5D7C5]/60 text-[#2F1F13] border border-[#E5D7C5] font-mono text-xs uppercase cursor-pointer"
+                className="w-full sm:w-auto px-3.5 py-2 sm:py-1.5 rounded-xl sm:rounded-lg bg-[#FAF7F2] hover:bg-[#E5D7C5]/60 text-[#2F1F13] border border-[#E5D7C5] font-mono text-xs uppercase cursor-pointer whitespace-nowrap text-center"
               >
                 Update Titles
               </button>
@@ -1262,22 +1247,22 @@ export function AdminArchitecture() {
                 <label className="block text-[10px] font-mono uppercase text-[#865430] tracking-wider font-semibold mb-1">
                   Subtext
                 </label>
-                <input
-                  type="text"
+                <textarea
+                  rows={2}
                   value={alliedSectionForm.subtitle}
                   onChange={(e) => setAlliedSectionForm({ ...alliedSectionForm, subtitle: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl bg-[#FAF7F2] border border-[#E5D7C5] text-xs text-[#2F1F13] focus:bg-white focus:border-[#B5532F]"
+                  className="w-full px-3 py-2 rounded-xl bg-[#FAF7F2] border border-[#E5D7C5] text-xs text-[#2F1F13] focus:bg-white focus:border-[#B5532F] resize-none"
                 />
               </div>
             </div>
           </section>
 
           {/* Allied Services Rows Manager */}
-          <section className="bg-white rounded-2xl border border-[#E5D7C5] p-5 sm:p-7 shadow-xs space-y-5">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E5D7C5]/60 pb-4">
+          <section className="bg-white rounded-2xl border border-[#E5D7C5] p-4 sm:p-7 shadow-xs space-y-4 sm:space-y-5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 border-b border-[#E5D7C5]/60 pb-4">
               <div>
                 <h2 className="font-heading text-lg font-bold text-[#2F1F13] flex items-center gap-2">
-                  <Palette size={18} className="text-[#B5532F]" />
+                  <Palette size={18} className="text-[#B5532F] shrink-0" />
                   <span>Design Disciplines ({data.alliedServices.length})</span>
                 </h2>
                 <p className="text-xs text-[#524336] mt-0.5">
@@ -1288,7 +1273,7 @@ export function AdminArchitecture() {
               {/* Dedicated New Page Link */}
               <Link
                 to="/admin/architecture/disciplines/new"
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#B5532F] hover:bg-[#963A22] text-white font-mono text-xs uppercase tracking-wider font-semibold transition-all shadow-md cursor-pointer self-start sm:self-auto"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 sm:py-2 rounded-xl bg-[#B5532F] hover:bg-[#963A22] text-white font-mono text-xs uppercase tracking-wider font-semibold transition-all shadow-md cursor-pointer whitespace-nowrap"
               >
                 <Plus size={15} />
                 <span>Add New Discipline</span>
@@ -1302,60 +1287,76 @@ export function AdminArchitecture() {
                 return (
                   <div
                     key={service.id || idx}
-                    className="p-5 rounded-2xl bg-white border border-[#E5D7C5] shadow-xs hover:border-[#B5532F]/50 transition-all flex flex-col md:flex-row items-start md:items-center justify-between gap-5 group"
+                    className="p-4 sm:p-5 rounded-2xl bg-white border border-[#E5D7C5] shadow-xs hover:border-[#B5532F]/50 transition-all flex flex-col md:flex-row items-start md:items-center justify-between gap-3.5 sm:gap-5 group"
                   >
                     {/* Left: Thumbnail & Main Info */}
-                    <div className="flex items-start sm:items-center gap-4 flex-1">
-                      <div className="relative w-24 h-20 sm:w-28 sm:h-24 rounded-xl overflow-hidden bg-[#FAF7F2] border border-[#E5D7C5] shrink-0">
-                        {service.image ? (
-                          <img
-                            src={service.image}
-                            alt={service.title}
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform"
-                          />
-                        ) : (
-                          <div className="w-full h-full flex items-center justify-center text-[#865430]/40 text-[10px]">
-                            No Image
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 flex-1 w-full min-w-0">
+                      <div className="flex items-center gap-3 sm:gap-4 min-w-0 flex-1">
+                        <div className="relative w-16 h-16 sm:w-28 sm:h-24 rounded-xl overflow-hidden bg-[#FAF7F2] border border-[#E5D7C5] shrink-0">
+                          {service.image ? (
+                            <img
+                              src={service.image}
+                              alt={service.title}
+                              className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+                            />
+                          ) : (
+                            <div className="w-full h-full flex items-center justify-center text-[#865430]/40 text-[10px]">
+                              No Image
+                            </div>
+                          )}
+                          <div className="absolute top-1.5 left-1.5 w-5 h-5 sm:w-6 sm:h-6 rounded bg-[#B5532F] text-white flex items-center justify-center shadow">
+                            <IconComp size={11} className="sm:w-3 sm:h-3" />
                           </div>
-                        )}
-                        <div className="absolute top-1.5 left-1.5 w-6 h-6 rounded bg-[#B5532F] text-white flex items-center justify-center shadow">
-                          <IconComp size={12} />
+                        </div>
+
+                        <div className="space-y-1 sm:space-y-1.5 min-w-0 flex-1">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <span className="font-mono text-xs font-bold text-[#B5532F] shrink-0">
+                              #{service.numeral || (idx + 1).toString().padStart(2, '0')}
+                            </span>
+                            <h3 className="font-heading text-sm sm:text-base font-bold text-[#2F1F13] group-hover:text-[#B5532F] transition-colors truncate">
+                              {service.title}
+                            </h3>
+                          </div>
+
+                          <p className="text-xs text-[#524336] line-clamp-2 font-light">
+                            {service.description}
+                          </p>
+
+                          {/* Bullet points pills (Desktop / Tablet inline) */}
+                          {service.bullets && service.bullets.length > 0 && (
+                            <div className="hidden sm:flex flex-wrap gap-1.5 pt-1">
+                              {service.bullets.map((b, bIdx) => (
+                                <span
+                                  key={bIdx}
+                                  className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#FAF7F2] border border-[#E5D7C5] text-[#2F1F13]"
+                                >
+                                  ✓ {b}
+                                </span>
+                              ))}
+                            </div>
+                          )}
                         </div>
                       </div>
 
-                      <div className="space-y-1.5 overflow-hidden">
-                        <div className="flex items-center gap-2">
-                          <span className="font-mono text-xs font-bold text-[#B5532F]">
-                            #{service.numeral || (idx + 1).toString().padStart(2, '0')}
-                          </span>
-                          <h3 className="font-heading text-base font-bold text-[#2F1F13] group-hover:text-[#B5532F] transition-colors truncate">
-                            {service.title}
-                          </h3>
+                      {/* Bullet points pills (Mobile full-width) */}
+                      {service.bullets && service.bullets.length > 0 && (
+                        <div className="flex sm:hidden flex-wrap gap-1.5 w-full">
+                          {service.bullets.map((b, bIdx) => (
+                            <span
+                              key={bIdx}
+                              className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#FAF7F2] border border-[#E5D7C5] text-[#2F1F13]"
+                            >
+                              ✓ {b}
+                            </span>
+                          ))}
                         </div>
-                        
-                        <p className="text-xs text-[#524336] line-clamp-2 font-light">
-                          {service.description}
-                        </p>
-
-                        {/* Bullet points pills */}
-                        {service.bullets && service.bullets.length > 0 && (
-                          <div className="flex flex-wrap gap-1.5 pt-1">
-                            {service.bullets.map((b, bIdx) => (
-                              <span
-                                key={bIdx}
-                                className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#FAF7F2] border border-[#E5D7C5] text-[#2F1F13]"
-                              >
-                                ✓ {b}
-                              </span>
-                            ))}
-                          </div>
-                        )}
-                      </div>
+                      )}
                     </div>
 
                     {/* Right: Actions & Order */}
-                    <div className="flex items-center gap-2 self-end md:self-center shrink-0">
-                      <div className="flex items-center gap-1 mr-2">
+                    <div className="flex items-center justify-between md:justify-end gap-2 w-full md:w-auto pt-3 md:pt-0 border-t md:border-t-0 border-[#F0E6D8] shrink-0">
+                      <div className="flex items-center gap-1 md:mr-2">
                         <button
                           type="button"
                           onClick={() => handleMoveAllied(idx, 'up')}
@@ -1376,23 +1377,25 @@ export function AdminArchitecture() {
                         </button>
                       </div>
 
-                      {/* Dedicated Page Edit Link */}
-                      <Link
-                        to={`/admin/architecture/disciplines/edit/${service.id}`}
-                        className="px-3.5 py-1.5 rounded-xl bg-[#FAF7F2] hover:bg-[#E5D7C5] text-[#2F1F13] border border-[#E5D7C5] text-xs font-mono flex items-center gap-1.5 cursor-pointer"
-                      >
-                        <Edit2 size={12} />
-                        <span>Edit</span>
-                      </Link>
+                      <div className="flex items-center gap-2">
+                        {/* Dedicated Page Edit Link */}
+                        <Link
+                          to={`/admin/architecture/disciplines/edit/${service.id}`}
+                          className="px-3.5 py-1.5 rounded-xl bg-[#FAF7F2] hover:bg-[#E5D7C5] text-[#2F1F13] border border-[#E5D7C5] text-xs font-mono flex items-center gap-1.5 cursor-pointer"
+                        >
+                          <Edit2 size={12} />
+                          <span>Edit</span>
+                        </Link>
 
-                      <button
-                        type="button"
-                        onClick={() => setDeleteDialog({ type: 'allied', item: service })}
-                        className="p-2 rounded-xl text-rose-600 hover:text-rose-800 hover:bg-rose-50 border border-rose-200 transition-colors cursor-pointer"
-                        title="Delete discipline"
-                      >
-                        <Trash2 size={14} />
-                      </button>
+                        <button
+                          type="button"
+                          onClick={() => setDeleteDialog({ type: 'allied', item: service })}
+                          className="p-2 rounded-xl text-rose-600 hover:text-rose-800 hover:bg-rose-50 border border-rose-200 transition-colors cursor-pointer"
+                          title="Delete discipline"
+                        >
+                          <Trash2 size={14} />
+                        </button>
+                      </div>
                     </div>
                   </div>
                 );
@@ -1643,7 +1646,7 @@ export function AdminArchitecture() {
           ========================================================================= */}
       <AnimatePresence>
         {deleteDialog && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+          <div className="fixed inset-0 !mt-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -1689,7 +1692,7 @@ export function AdminArchitecture() {
           ========================================================================= */}
       <AnimatePresence>
         {resetConfirmOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+          <div className="fixed inset-0 !mt-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}

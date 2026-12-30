@@ -1,6 +1,7 @@
 import React from 'react';
 import { ContactInfo } from '../components/contact/ContactInfo';
 import { ContactForm } from '../components/contact/ContactForm';
+import { CONTACT_SERVICES } from '../services/leadStore';
 import { MapPin, Navigation, ExternalLink } from 'lucide-react';
 
 // ============================================================================
@@ -13,14 +14,7 @@ export const CONTACT_CONFIG = {
     tagline: "A unit under Auroville Universal Town",
     about:
       "We work to manifest a new consciousness in the field of building construction. Our aim is to develop ourselves into a model organization in providing multi-disciplinary services and products necessary for construction.",
-    services: [
-      "Block making",
-      "Architectural design",
-      "Metal fabrication",
-      "Carpentry works",
-      "Painting",
-      "Other"
-    ]
+    services: CONTACT_SERVICES
   },
   contact: {
     address: "International Zone, Kottakarai Village, Auroville, Tamil Nadu – 605101, India",

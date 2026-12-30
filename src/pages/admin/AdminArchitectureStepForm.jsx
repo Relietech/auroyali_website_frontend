@@ -58,8 +58,14 @@ export function AdminArchitectureStepForm() {
     }
   }, [id, isEditing]);
 
+  const isStepLimitReached = !isEditing && getStoredArchitectureData().processSteps.length >= 6;
+
   const handleSubmit = (e) => {
     e.preventDefault();
+    if (isStepLimitReached) {
+      setFormError('Maximum 6 architectural steps allowed. Delete an existing step to add a new one.');
+      return;
+    }
     if (!formData.title.trim()) {
       setFormError('Step title is required.');
       return;
@@ -124,7 +130,7 @@ export function AdminArchitectureStepForm() {
           <button
             type="button"
             onClick={handleSubmit}
-            disabled={isSubmitting}
+            disabled={isSubmitting || isStepLimitReached}
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#B5532F] hover:bg-[#963A22] text-white font-mono text-xs uppercase tracking-wider font-bold transition-all shadow-md active:scale-95 disabled:opacity-50 cursor-pointer"
           >
             <Save size={14} />

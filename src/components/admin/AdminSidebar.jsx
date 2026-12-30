@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { NavLink, Link, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
+  LayoutDashboard,
   Building2,
   Users,
   GraduationCap,
@@ -82,6 +83,11 @@ const LEADS_MENU = {
 };
 
 const NAV_ITEMS_BEFORE = [
+  {
+    name: 'Dashboard',
+    path: '/admin/dashboard',
+    icon: LayoutDashboard
+  },
   {
     name: 'Projects & Portfolio',
     path: '/admin/projects',
@@ -320,9 +326,6 @@ export function AdminSidebar({
               </div>
 
               <div className="flex items-center gap-1.5 shrink-0">
-                <span className="px-1.5 py-0.5 rounded bg-white/10 text-white/60 text-[9px] font-mono">
-                  4
-                </span>
                 <ChevronDown
                   size={14}
                   className={`transition-transform duration-200 text-white/50 group-hover:text-white ${
@@ -393,7 +396,6 @@ export function AdminSidebar({
             <div className="hidden group-hover:block absolute left-full top-0 ml-3 w-56 rounded-xl bg-[#1B140E] border border-[#382B21] shadow-2xl p-2 z-50 space-y-1 before:content-[''] before:absolute before:-left-3 before:top-0 before:w-4 before:h-full">
               <div className="px-3 py-1.5 text-[10px] font-mono uppercase tracking-widest text-[#C98A4B] font-bold border-b border-[#382B21] mb-1 flex items-center justify-between">
                 <span>Services Studios</span>
-                <span className="text-white/40">4</span>
               </div>
               {SERVICES_MENU.subItems.map((sub) => {
                 const SubIcon = sub.icon;
@@ -440,9 +442,6 @@ export function AdminSidebar({
               </div>
 
               <div className="flex items-center gap-1.5 shrink-0">
-                <span className="px-1.5 py-0.5 rounded bg-white/10 text-white/60 text-[9px] font-mono">
-                  {THREE_D_MENU.subItems.length}
-                </span>
                 <ChevronDown
                   size={14}
                   className={`transition-transform duration-200 text-white/50 group-hover:text-white ${
@@ -513,7 +512,6 @@ export function AdminSidebar({
             <div className="hidden group-hover:block absolute left-full top-0 ml-3 w-56 rounded-xl bg-[#1B140E] border border-[#382B21] shadow-2xl p-2 z-50 space-y-1 before:content-[''] before:absolute before:-left-3 before:top-0 before:w-4 before:h-full">
               <div className="px-3 py-1.5 text-[10px] font-mono uppercase tracking-widest text-[#C98A4B] font-bold border-b border-[#382B21] mb-1 flex items-center justify-between">
                 <span>3D</span>
-                <span className="text-white/40">{THREE_D_MENU.subItems.length}</span>
               </div>
               {THREE_D_MENU.subItems.map((sub) => {
                 const SubIcon = sub.icon;
@@ -563,15 +561,6 @@ export function AdminSidebar({
               </div>
 
               <div className="flex items-center gap-1.5 shrink-0">
-                {unreadCounts.contact + unreadCounts.workshop > 0 ? (
-                  <span className="px-1.5 py-0.5 rounded-full bg-[#E8782A] text-white text-[9px] font-mono font-bold animate-pulse">
-                    {unreadCounts.contact + unreadCounts.workshop}
-                  </span>
-                ) : (
-                  <span className="px-1.5 py-0.5 rounded bg-white/10 text-white/60 text-[9px] font-mono">
-                    2
-                  </span>
-                )}
                 <ChevronDown
                   size={14}
                   className={`transition-transform duration-200 text-white/50 group-hover:text-white ${
@@ -615,13 +604,6 @@ export function AdminSidebar({
                             {sub.name}
                           </span>
                         </div>
-                        {subUnread > 0 && (
-                          <span className={`px-1.5 py-0.5 rounded-full text-[9px] font-mono font-bold shrink-0 ${
-                            isSubActive ? 'bg-white text-[#B5532F]' : 'bg-[#E8782A] text-white'
-                          }`}>
-                            {subUnread}
-                          </span>
-                        )}
                       </NavLink>
                     );
                   })}
@@ -643,9 +625,7 @@ export function AdminSidebar({
               }`}
             >
               <MessageSquare size={17} />
-              {unreadCounts.contact + unreadCounts.workshop > 0 ? (
-                <span className="absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-[#E8782A] border-2 border-[#1B140E] animate-pulse" />
-              ) : isAnyLeadActive ? (
+              {isAnyLeadActive ? (
                 <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#E8782A]" />
               ) : null}
             </Link>
@@ -654,13 +634,6 @@ export function AdminSidebar({
             <div className="hidden group-hover:block absolute left-full bottom-0 ml-3 w-56 rounded-xl bg-[#1B140E] border border-[#382B21] shadow-2xl p-2 z-50 space-y-1 before:content-[''] before:absolute before:-left-3 before:top-0 before:w-4 before:h-full">
               <div className="px-3 py-1.5 text-[10px] font-mono uppercase tracking-widest text-[#C98A4B] font-bold border-b border-[#382B21] mb-1 flex items-center justify-between">
                 <span>Leads</span>
-                {unreadCounts.contact + unreadCounts.workshop > 0 ? (
-                  <span className="px-1.5 py-0.5 rounded-full bg-[#E8782A] text-white text-[9px] font-bold">
-                    {unreadCounts.contact + unreadCounts.workshop} NEW
-                  </span>
-                ) : (
-                  <span className="text-white/40">2</span>
-                )}
               </div>
               {LEADS_MENU.subItems.map((sub) => {
                 const SubIcon = sub.icon;
@@ -684,13 +657,6 @@ export function AdminSidebar({
                       <SubIcon size={14} className="shrink-0" />
                       <span className="truncate text-[11px] uppercase tracking-wider">{sub.name}</span>
                     </div>
-                    {subUnread > 0 && (
-                      <span className={`px-1.5 py-0.5 rounded-full text-[9px] font-mono font-bold shrink-0 ${
-                        isSubActive ? 'bg-white text-[#B5532F]' : 'bg-[#E8782A] text-white'
-                      }`}>
-                        {subUnread}
-                      </span>
-                    )}
                   </Link>
                 );
               })}
@@ -700,55 +666,9 @@ export function AdminSidebar({
       </div>
 
       {/* 3. BOTTOM FOOTER ACTIONS (Pinned at bottom of sidebar, dark background) */}
-      <div className="shrink-0 p-3 sm:p-4 border-t border-[#382B21] space-y-2 bg-[#1B140E] mt-auto">
-        {/* Workspace pill */}
-        {!isCollapsed && (
-          <div className="p-2.5 rounded-xl bg-white/5 border border-white/10 space-y-0.5">
-            <div className="flex items-center gap-1.5 text-[10px] font-mono text-[#C98A4B] uppercase tracking-wider">
-              <Sparkles size={11} />
-              <span>Auroville Studio</span>
-            </div>
-            <p className="text-[10px] text-white/60 leading-relaxed font-light">
-              Bioclimatic spatial registry & craft database.
-            </p>
-          </div>
-        )}
-
-        {/* Public Website Link */}
-        <Link
-          to="/"
-          target="_blank"
-          rel="noopener noreferrer"
-          className={`flex items-center rounded-xl bg-white/5 hover:bg-white/10 text-white/80 hover:text-white text-xs font-mono uppercase tracking-wider transition-all border border-white/10 group relative ${
-            isCollapsed ? 'justify-center p-2.5 w-full' : 'justify-between px-3 py-2 w-full'
-          }`}
-          title="Open public website in new tab"
-        >
-          {isCollapsed ? (
-            <div className="relative flex items-center justify-center">
-              <Globe size={17} className="text-[#C98A4B] group-hover:text-white transition-colors" />
-              <ArrowUpRight size={10} className="absolute -top-1 -right-2 text-white/50 group-hover:text-[#E8782A] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
-            </div>
-          ) : (
-            <>
-              <div className="flex items-center gap-2.5 truncate">
-                <Globe size={15} className="shrink-0 text-[#C98A4B]" />
-                <span className="truncate">Public Website</span>
-              </div>
-              <ArrowUpRight size={13} className="shrink-0 opacity-70 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-            </>
-          )}
-
-          {/* Tooltip on collapsed desktop view */}
-          {isCollapsed && (
-            <div className="hidden group-hover:block absolute left-full ml-3 px-2.5 py-1 rounded-lg bg-[#2F1F13] text-white text-xs whitespace-nowrap shadow-xl z-50 border border-[#E5D7C5]/20 pointer-events-none">
-              Public Website ↗
-            </div>
-          )}
-        </Link>
-
+      <div className="shrink-0 p-3 sm:p-4 border-t border-[#382B21] bg-[#1B140E] mt-auto hidden md:block">
         {/* Desktop Collapse Button */}
-        <div className="hidden md:flex justify-end pt-0.5">
+        <div className="flex justify-end">
           <button
             type="button"
             onClick={onToggleCollapse}

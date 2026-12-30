@@ -82,11 +82,11 @@ export function Hero() {
 
   const subtitle = heroConfig.overrideHeroText && heroConfig.heroSubtitle
     ? heroConfig.heroSubtitle
-    : 'Living earth sanctuaries crafted from the ground beneath your feet.';
+    : 'Experience the world of earth architecture and natural construction.';
 
   const bodyText = heroConfig.overrideHeroText && heroConfig.heroBody
     ? heroConfig.heroBody
-    : 'From soil testing and on-site CSEB manufacturing to master bioclimatic architecture and turnkey artisanal handover — we build carbon-negative homes in harmony with climate and nature.';
+    : 'We specialise in natural construction techniques, in order to reduce the carbon emissions produced during construction of a building. We undertake turnkey projects ranging from the architectural design, the production of CSEB to the complete construction and handover of a building.';
 
   return (
     <section className="relative pt-20 sm:pt-22 md:pt-24 lg:pt-24 pb-6 sm:pb-10 md:pb-16 overflow-hidden bg-gradient-to-b from-earth-100/60 via-earth-50 to-earth-50">

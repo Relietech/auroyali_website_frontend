@@ -23,7 +23,8 @@ import {
   readImageFileAsDataUrl,
   getArchitectureIcon,
   ARCHITECTURE_ICONS,
-  getStoredArchitectureData
+  getStoredArchitectureData,
+  DEFAULT_ARCHITECTURE_DATA
 } from '../../services/architectureStore';
 
 export function AdminArchitectureDisciplineForm() {
@@ -551,18 +552,6 @@ export function AdminArchitectureDisciplineForm() {
                 />
               </div>
 
-              <div>
-                <label className="block text-[11px] font-mono uppercase text-[#524336] tracking-wider font-semibold mb-1.5">
-                  Target Route / URL
-                </label>
-                <input
-                  type="text"
-                  value={formData.ctaLink}
-                  onChange={(e) => setFormData({ ...formData, ctaLink: e.target.value })}
-                  placeholder="/contact"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF7F2] border border-[#E5D7C5] text-[#2F1F13] text-xs font-mono focus:bg-white focus:border-[#B5532F]"
-                />
-              </div>
             </div>
           </div>
 

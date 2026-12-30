@@ -1,8 +1,8 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { SectionHeading } from '../common/SectionHeading';
 import { Button } from '../common/Button';
-import { projectsData } from '../../data/projects';
+import { getStoredProjects, subscribeToProjects } from '../../services/projectStore';
 import ExpandedCards from '../projects/ExpandedCards';
 
 const headerContainerVariants = {
@@ -29,15 +29,30 @@ const headerItemVariants = {
 };
 
 export function ProjectShowcase() {
-  const showcaseProjects = projectsData.slice(0, 3).map((p) => ({
+  const [projects, setProjects] = useState(() =>
+    getStoredProjects().filter((p) => (p.status || 'Published') === 'Published')
+  );
+
+  useEffect(() => {
+    const unsubscribe = subscribeToProjects((allProjects) => {
+      setProjects(
+        (Array.isArray(allProjects) ? allProjects : getStoredProjects()).filter(
+          (p) => (p.status || 'Published') === 'Published'
+        )
+      );
+    });
+    return () => unsubscribe();
+  }, []);
+
+  const showcaseProjects = projects.slice(0, 3).map((p) => ({
     id: p.id,
     category: p.category,
     location: p.location,
     year: p.year,
     title: p.title,
-    summary: p.overview,
-    image: p.heroImage,
-    href: `/projects/${p.slug}`,
+    summary: p.overview || p.subtitle || p.about || p.summary || '',
+    image: p.heroImage || p.image || p.cover_image || '',
+    href: `/projects/${p.slug || p.id}`,
   }));
 
   return (

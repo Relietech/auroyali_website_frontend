@@ -9,10 +9,81 @@ import {
 
 const TEAM_STORAGE_KEY = 'auroyali_team_data_v1';
 const TEAM_UPDATE_EVENT = 'auroyali_team_updated';
+const ABOUT_BANNER_KEY = 'auroyali_about_banner_v1';
+const ABOUT_BANNER_EVENT = 'auroyali_about_banner_updated';
+export const DEFAULT_ABOUT_BANNER_URL =
+  'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1800&q=80';
+export const DEFAULT_ABOUT_MEDIA = {
+  bgImage: DEFAULT_ABOUT_BANNER_URL,
+  storyImage: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1000&q=80',
+  visionImage: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80',
+  missionImage: 'https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1200&q=80',
+};
+import { apiRequest, getAuthToken } from './apiClient';
+
+export function getStoredAboutMedia() {
+  if (typeof window === 'undefined') return { ...DEFAULT_ABOUT_MEDIA };
+  try {
+    const raw = localStorage.getItem(ABOUT_BANNER_KEY);
+    if (!raw) return { ...DEFAULT_ABOUT_MEDIA };
+    const parsed = JSON.parse(raw);
+    return {
+      bgImage: parsed?.bgImage !== undefined ? parsed.bgImage : DEFAULT_ABOUT_MEDIA.bgImage,
+      storyImage: parsed?.storyImage !== undefined ? parsed.storyImage : DEFAULT_ABOUT_MEDIA.storyImage,
+      visionImage: parsed?.visionImage !== undefined ? parsed.visionImage : DEFAULT_ABOUT_MEDIA.visionImage,
+      missionImage: parsed?.missionImage !== undefined ? parsed.missionImage : DEFAULT_ABOUT_MEDIA.missionImage,
+    };
+  } catch {
+    return { ...DEFAULT_ABOUT_MEDIA };
+  }
+}
+
+export function saveAboutMedia(updates) {
+  const current = getStoredAboutMedia();
+  const next = { ...current, ...updates };
+  if (typeof window !== 'undefined') {
+    localStorage.setItem(ABOUT_BANNER_KEY, JSON.stringify(next));
+    window.dispatchEvent(new CustomEvent(ABOUT_BANNER_EVENT, { detail: next }));
+  }
+  if (getAuthToken()) {
+    apiRequest('/admin/sections/about_banner', {
+      method: 'PUT',
+      auth: true,
+      body: next,
+    }).catch((err) => console.warn('About media API sync failed:', err.message));
+  }
+  return next;
+}
+
+export function subscribeToAboutMedia(callback) {
+  if (typeof window === 'undefined') return () => { };
+  const handler = (e) => {
+    const detail = e.detail;
+    if (detail && typeof detail === 'object') {
+      callback({ ...DEFAULT_ABOUT_MEDIA, ...detail });
+    } else {
+      callback(getStoredAboutMedia());
+    }
+  };
+  window.addEventListener(ABOUT_BANNER_EVENT, handler);
+  return () => window.removeEventListener(ABOUT_BANNER_EVENT, handler);
+}
+
+export function getStoredAboutBanner() {
+  return getStoredAboutMedia().bgImage;
+}
+
+export function saveAboutBanner(bgImage) {
+  return saveAboutMedia({ bgImage: bgImage || '' }).bgImage;
+}
+
+export function subscribeToAboutBanner(callback) {
+  return subscribeToAboutMedia((media) => callback(media.bgImage));
+}
 
 // Section keys and their human-friendly labels
 export const TEAM_SECTIONS = [
-  { key: 'management', label: 'Leadership', description: 'Management & Strategic Direction' },
+  { key: 'management', label: 'Management', description: 'Management & Strategic Direction' },
   { key: 'administration', label: 'Administration', description: 'Administration & Resource Flow' },
   { key: 'siteEngineers', label: 'Site Engineers', description: 'Site Engineering & Supervision' },
   { key: 'artisans', label: 'Artisans', description: 'Master Artisans & Guild Craftsmen' },
@@ -27,8 +98,8 @@ export function getDefaultTeamData() {
   const siteEngineersList = Array.isArray(SITE_ENGINEERS_SECTION.members)
     ? SITE_ENGINEERS_SECTION.members
     : SITE_ENGINEERS_SECTION.member
-    ? [SITE_ENGINEERS_SECTION.member]
-    : [];
+      ? [SITE_ENGINEERS_SECTION.member]
+      : [];
 
   return {
     management: {
@@ -106,7 +177,7 @@ function persistTeamData(data) {
  * Subscribe to team updates (cross-tab and within-app)
  */
 export function subscribeToTeam(callback) {
-  if (typeof window === 'undefined') return () => {};
+  if (typeof window === 'undefined') return () => { };
 
   const handleCustom = (e) => {
     callback(e.detail);
@@ -195,6 +266,52 @@ export function saveTeamMember(sectionKey, memberData) {
 
   data[sectionKey].members = members;
   persistTeamData(data);
+
+  if (getAuthToken()) {
+    const existingRecord = existingIdx !== -1 ? members[existingIdx] : null;
+    const dbId = formattedMember.dbId || existingRecord?.dbId || (Number.isInteger(Number(formattedMember.id)) ? Number(formattedMember.id) : null);
+    if (existingIdx !== -1 && dbId) {
+      apiRequest(`/admin/team/${dbId}`, {
+        method: 'PUT',
+        auth: true,
+        body: {
+          department: sectionKey,
+          name: formattedMember.name,
+          role: formattedMember.role,
+          trade: formattedMember.trade || null,
+          bio: formattedMember.bio || null,
+          image: formattedMember.image || null,
+        },
+      }).catch((err) => console.warn('Team update API sync failed:', err.message));
+    } else {
+      apiRequest('/admin/team', {
+        method: 'POST',
+        auth: true,
+        body: {
+          slug_id: String(formattedMember.id),
+          department: sectionKey,
+          name: formattedMember.name,
+          role: formattedMember.role,
+          trade: formattedMember.trade || null,
+          bio: formattedMember.bio || null,
+          image: formattedMember.image || null,
+        },
+      })
+        .then((res) => {
+          if (res?.data?.id) {
+            const latest = getStoredTeamData();
+            if (latest[sectionKey]?.members) {
+              latest[sectionKey].members = latest[sectionKey].members.map((m) =>
+                m.id === formattedMember.id ? { ...m, dbId: res.data.id } : m
+              );
+              persistTeamData(latest);
+            }
+          }
+        })
+        .catch((err) => console.warn('Team create API sync failed:', err.message));
+    }
+  }
+
   return formattedMember;
 }
 
@@ -216,8 +333,16 @@ export function deleteTeamMember(sectionKey, memberId) {
 
   if (!section || !Array.isArray(section.members)) return false;
 
+  const target = section.members.find((m) => m.id === memberId);
   data[sectionKey].members = section.members.filter((m) => m.id !== memberId);
   persistTeamData(data);
+
+  const dbId = target?.dbId || (Number.isInteger(Number(memberId)) ? Number(memberId) : null);
+  if (getAuthToken() && dbId) {
+    apiRequest(`/admin/team/${dbId}`, { method: 'DELETE', auth: true })
+      .catch((err) => console.warn('Team delete API sync failed:', err.message));
+  }
+
   return true;
 }
 
@@ -231,6 +356,15 @@ export function updateCsebProduction(csebData) {
     ...csebData,
   };
   persistTeamData(data);
+
+  if (getAuthToken()) {
+    apiRequest('/admin/sections/team_cseb_production', {
+      method: 'PUT',
+      auth: true,
+      body: data.csebProduction,
+    }).catch((err) => console.warn('CSEB Production API sync failed:', err.message));
+  }
+
   return data.csebProduction;
 }
 
