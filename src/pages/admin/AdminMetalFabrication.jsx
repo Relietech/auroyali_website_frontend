@@ -533,7 +533,7 @@ export function AdminMetalFabrication() {
       {/* ===================================================================
           2. METRIC SUMMARY TILES
           =================================================================== */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
         <div className="p-4 rounded-2xl bg-white border border-[#E5D7C5] shadow-2xs flex items-center justify-between">
           <div>
             <span className="text-[10px] font-mono uppercase tracking-wider text-[#7A4E38] block">Capabilities</span>
@@ -541,16 +541,6 @@ export function AdminMetalFabrication() {
           </div>
           <div className="w-9 h-9 rounded-xl bg-[#FAF7F2] border border-[#E5D7C5] flex items-center justify-center text-[#B5532F]">
             <Layers size={18} />
-          </div>
-        </div>
-
-        <div className="p-4 rounded-2xl bg-white border border-[#E5D7C5] shadow-2xs flex items-center justify-between">
-          <div>
-            <span className="text-[10px] font-mono uppercase tracking-wider text-[#7A4E38] block">Process Pipeline</span>
-            <span className="font-heading text-xl sm:text-2xl font-bold text-[#2F1F13]">{stepsCount} Stages</span>
-          </div>
-          <div className="w-9 h-9 rounded-xl bg-[#FAF7F2] border border-[#E5D7C5] flex items-center justify-center text-[#E8782A]">
-            <Wrench size={18} />
           </div>
         </div>
 
@@ -583,9 +573,8 @@ export function AdminMetalFabrication() {
           { key: 'hero', label: '1. Hero Banner', icon: Flame },
           { key: 'overview', label: '2. Overview & Ethos', icon: Sparkles },
           { key: 'fabricate', label: '3. What We Fabricate', icon: Layers },
-          { key: 'process', label: '4. 6-Stage Process', icon: Wrench },
-          { key: 'gallery', label: '5. Project Gallery', icon: Images },
-          { key: 'cta', label: '6. Bottom CTA Band', icon: Phone }
+          { key: 'gallery', label: '4. Project Gallery', icon: Images },
+          { key: 'cta', label: '5. Bottom CTA Band', icon: Phone }
         ].map((tab) => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.key;
@@ -612,22 +601,22 @@ export function AdminMetalFabrication() {
           TAB 1: HERO BANNER
           =================================================================== */}
       {activeTab === 'hero' && (
-        <form onSubmit={handleSaveHero} className="bg-white rounded-2xl border border-[#E5D7C5] p-5 sm:p-7 shadow-xs space-y-6">
-          <div className="flex items-center justify-between border-b border-[#E5D7C5] pb-4">
-            <div>
-              <h2 className="font-heading text-lg font-bold text-[#2F1F13]">Hero Banner Configuration</h2>
-              <p className="text-xs text-[#6B5E55] mt-0.5">Edit title, eyebrow badge, taglines, CTA links, and parallax workshop background.</p>
+        <form onSubmit={handleSaveHero} className="bg-white rounded-2xl border border-[#E5D7C5] p-4 sm:p-7 shadow-xs space-y-5 sm:space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 border-b border-[#E5D7C5] pb-4">
+            <div className="min-w-0">
+              <h2 className="font-heading text-base sm:text-lg font-bold text-[#2F1F13]">Hero Banner Configuration</h2>
+              <p className="text-xs text-[#6B5E55] mt-1 leading-relaxed">Edit title, eyebrow badge, taglines, CTA links, and parallax workshop background.</p>
             </div>
             <button
               type="submit"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#B5532F] hover:bg-[#964223] text-white font-mono text-xs uppercase tracking-wider font-bold transition-all shadow-sm cursor-pointer"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 sm:py-2 rounded-xl bg-[#B5532F] hover:bg-[#964223] text-white font-mono text-xs uppercase tracking-wider font-bold transition-all shadow-sm cursor-pointer whitespace-nowrap shrink-0"
             >
               <Save size={13} />
               <span>Save Hero</span>
             </button>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
             {/* Title */}
             <div>
               <label className="block text-xs font-mono uppercase tracking-wider text-[#7A4E38] font-bold mb-1.5">
@@ -674,47 +663,29 @@ export function AdminMetalFabrication() {
             {/* Primary CTA */}
             <div>
               <label className="block text-xs font-mono uppercase tracking-wider text-[#7A4E38] font-bold mb-1.5">
-                Primary Button Text & Link
+                Primary Button Text
               </label>
-              <div className="grid grid-cols-2 gap-2">
-                <input
-                  type="text"
-                  value={heroForm.ctaPrimaryText || ''}
-                  onChange={(e) => setHeroForm({ ...heroForm, ctaPrimaryText: e.target.value })}
-                  className="bg-[#FAF7F2] border border-[#E5D7C5] focus:border-[#B5532F] focus:bg-white rounded-xl px-3 py-2 text-xs text-[#2F1F13] outline-none"
-                  placeholder="Request a Quote"
-                />
-                <input
-                  type="text"
-                  value={heroForm.ctaPrimaryLink || ''}
-                  onChange={(e) => setHeroForm({ ...heroForm, ctaPrimaryLink: e.target.value })}
-                  className="bg-[#FAF7F2] border border-[#E5D7C5] focus:border-[#B5532F] focus:bg-white rounded-xl px-3 py-2 text-xs text-[#2F1F13] outline-none"
-                  placeholder="/contact"
-                />
-              </div>
+              <input
+                type="text"
+                value={heroForm.ctaPrimaryText || ''}
+                onChange={(e) => setHeroForm({ ...heroForm, ctaPrimaryText: e.target.value })}
+                className="w-full bg-[#FAF7F2] border border-[#E5D7C5] focus:border-[#B5532F] focus:bg-white rounded-xl px-3 py-2 text-xs text-[#2F1F13] outline-none"
+                placeholder="Request a Quote"
+              />
             </div>
 
             {/* Secondary CTA */}
             <div>
               <label className="block text-xs font-mono uppercase tracking-wider text-[#7A4E38] font-bold mb-1.5">
-                Secondary Button Text & Link
+                Secondary Button Text
               </label>
-              <div className="grid grid-cols-2 gap-2">
-                <input
-                  type="text"
-                  value={heroForm.ctaSecondaryText || ''}
-                  onChange={(e) => setHeroForm({ ...heroForm, ctaSecondaryText: e.target.value })}
-                  className="bg-[#FAF7F2] border border-[#E5D7C5] focus:border-[#B5532F] focus:bg-white rounded-xl px-3 py-2 text-xs text-[#2F1F13] outline-none"
-                  placeholder="Explore Capabilities"
-                />
-                <input
-                  type="text"
-                  value={heroForm.ctaSecondaryLink || ''}
-                  onChange={(e) => setHeroForm({ ...heroForm, ctaSecondaryLink: e.target.value })}
-                  className="bg-[#FAF7F2] border border-[#E5D7C5] focus:border-[#B5532F] focus:bg-white rounded-xl px-3 py-2 text-xs text-[#2F1F13] outline-none"
-                  placeholder="#what-we-fabricate"
-                />
-              </div>
+              <input
+                type="text"
+                value={heroForm.ctaSecondaryText || ''}
+                onChange={(e) => setHeroForm({ ...heroForm, ctaSecondaryText: e.target.value })}
+                className="w-full bg-[#FAF7F2] border border-[#E5D7C5] focus:border-[#B5532F] focus:bg-white rounded-xl px-3 py-2 text-xs text-[#2F1F13] outline-none"
+                placeholder="Explore Capabilities"
+              />
             </div>
           </div>
 
@@ -833,7 +804,7 @@ export function AdminMetalFabrication() {
           <div className="flex justify-end pt-2 border-t border-[#E5D7C5]">
             <button
               type="submit"
-              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#B5532F] hover:bg-[#964223] text-white font-mono text-xs uppercase tracking-wider font-bold transition-all shadow-sm cursor-pointer"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#B5532F] hover:bg-[#964223] text-white font-mono text-xs uppercase tracking-wider font-bold transition-all shadow-sm cursor-pointer whitespace-nowrap"
             >
               <Save size={14} />
               <span>Save Hero Banner</span>
@@ -846,15 +817,15 @@ export function AdminMetalFabrication() {
           TAB 2: OVERVIEW & ETHOS
           =================================================================== */}
       {activeTab === 'overview' && (
-        <form onSubmit={handleSaveOverview} className="bg-white rounded-2xl border border-[#E5D7C5] p-5 sm:p-7 shadow-xs space-y-6">
-          <div className="flex items-center justify-between border-b border-[#E5D7C5] pb-4">
-            <div>
-              <h2 className="font-heading text-lg font-bold text-[#2F1F13]">Overview & Ethos Configuration</h2>
-              <p className="text-xs text-[#6B5E55] mt-0.5">Editorial narrative, studio workshop photograph, and up to 3 core highlight points.</p>
+        <form onSubmit={handleSaveOverview} className="bg-white rounded-2xl border border-[#E5D7C5] p-4 sm:p-7 shadow-xs space-y-5 sm:space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 border-b border-[#E5D7C5] pb-4">
+            <div className="min-w-0">
+              <h2 className="font-heading text-base sm:text-lg font-bold text-[#2F1F13]">Overview &amp; Ethos Configuration</h2>
+              <p className="text-xs text-[#6B5E55] mt-1 leading-relaxed">Editorial narrative, studio workshop photograph, and up to 3 core highlight points.</p>
             </div>
             <button
               type="submit"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#B5532F] hover:bg-[#964223] text-white font-mono text-xs uppercase tracking-wider font-bold transition-all shadow-sm cursor-pointer"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 sm:py-2 rounded-xl bg-[#B5532F] hover:bg-[#964223] text-white font-mono text-xs uppercase tracking-wider font-bold transition-all shadow-sm cursor-pointer whitespace-nowrap shrink-0"
             >
               <Save size={13} />
               <span>Save Overview</span>
@@ -866,11 +837,11 @@ export function AdminMetalFabrication() {
             <label className="block text-xs font-mono uppercase tracking-wider text-[#7A4E38] font-bold mb-1.5">
               Section Heading *
             </label>
-            <input
-              type="text"
+            <textarea
+              rows={2}
               value={overviewForm.heading || ''}
               onChange={(e) => setOverviewForm({ ...overviewForm, heading: e.target.value })}
-              className="w-full bg-[#FAF7F2] border border-[#E5D7C5] focus:border-[#B5532F] focus:bg-white focus:ring-1 focus:ring-[#B5532F] rounded-xl px-3.5 py-2.5 text-sm text-[#2F1F13] transition-all outline-none"
+              className="w-full bg-[#FAF7F2] border border-[#E5D7C5] focus:border-[#B5532F] focus:bg-white focus:ring-1 focus:ring-[#B5532F] rounded-xl px-3.5 py-2.5 text-sm text-[#2F1F13] transition-all outline-none resize-none"
               placeholder="Architectural Metal Craft Rooted in Earth Construction"
               required
             />
@@ -893,20 +864,20 @@ export function AdminMetalFabrication() {
 
           {/* Workshop Photograph Upload & Delete Option */}
           <div className="border-t border-[#E5D7C5] pt-5 space-y-3">
-            <div className="flex items-center justify-between">
-              <div>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <div className="min-w-0">
                 <label className="block text-xs font-mono uppercase tracking-wider text-[#7A4E38] font-bold">
                   Workshop Studio Photograph
                 </label>
-                <p className="text-[11px] text-[#6B5E55]">Right column showcase image demonstrating metal craftsmen in action.</p>
+                <p className="text-[11px] text-[#6B5E55] mt-0.5">Right column showcase image demonstrating metal craftsmen in action.</p>
               </div>
 
               {/* Mode Switcher */}
-              <div className="flex items-center gap-1 bg-[#FAF7F2] p-1 rounded-xl border border-[#E5D7C5]">
+              <div className="flex sm:inline-flex items-center gap-1 bg-[#FAF7F2] p-1 rounded-xl border border-[#E5D7C5] w-full sm:w-auto shrink-0">
                 <button
                   type="button"
                   onClick={() => setOverviewImageInputMode('upload')}
-                  className={`px-3 py-1 rounded-lg text-xs font-mono uppercase tracking-wider transition-all cursor-pointer ${
+                  className={`flex-1 sm:flex-initial text-center px-3 py-1.5 sm:py-1 rounded-lg text-[11px] sm:text-xs font-mono uppercase tracking-wider transition-all cursor-pointer whitespace-nowrap ${
                     overviewImageInputMode === 'upload' ? 'bg-[#B5532F] text-white font-bold shadow-2xs' : 'text-[#6B5E55] hover:text-[#2F1F13]'
                   }`}
                 >
@@ -915,7 +886,7 @@ export function AdminMetalFabrication() {
                 <button
                   type="button"
                   onClick={() => setOverviewImageInputMode('url')}
-                  className={`px-3 py-1 rounded-lg text-xs font-mono uppercase tracking-wider transition-all cursor-pointer ${
+                  className={`flex-1 sm:flex-initial text-center px-3 py-1.5 sm:py-1 rounded-lg text-[11px] sm:text-xs font-mono uppercase tracking-wider transition-all cursor-pointer whitespace-nowrap ${
                     overviewImageInputMode === 'url' ? 'bg-[#B5532F] text-white font-bold shadow-2xs' : 'text-[#6B5E55] hover:text-[#2F1F13]'
                   }`}
                 >
@@ -1005,17 +976,17 @@ export function AdminMetalFabrication() {
 
           {/* Feature Highlights (Up to 3 Points Only) */}
           <div className="border-t border-[#E5D7C5] pt-5 space-y-4">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <div className="flex items-center gap-2">
-                  <label className="text-xs font-mono uppercase tracking-wider text-[#7A4E38] font-bold">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <label className="text-xs font-mono uppercase tracking-wider text-[#7A4E38] font-bold whitespace-nowrap">
                     Feature Highlights
                   </label>
-                  <span className="text-[10px] font-mono text-[#B5532F] font-bold bg-[#FAF7F2] px-2 py-0.5 rounded-full border border-[#E5D7C5]">
+                  <span className="text-[10px] font-mono text-[#B5532F] font-bold bg-[#FAF7F2] px-2 py-0.5 rounded-full border border-[#E5D7C5] whitespace-nowrap">
                     {(overviewForm.highlights || []).length} / 3 Max
                   </span>
                 </div>
-                <p className="text-[11px] text-[#6B5E55]">Up to 3 points can only be added to maintain clean editorial layout balance.</p>
+                <p className="text-[11px] text-[#6B5E55] mt-0.5">Up to 3 points can only be added to maintain clean editorial layout balance.</p>
               </div>
 
               {(overviewForm.highlights || []).length < 3 && (
@@ -1027,7 +998,7 @@ export function AdminMetalFabrication() {
                     index: null,
                     item: { title: '', desc: '', iconName: 'Sparkles' }
                   })}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-[#B5532F] text-[#B5532F] hover:bg-[#B5532F] hover:text-white font-mono text-xs uppercase tracking-wider font-semibold transition-all cursor-pointer"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-2 sm:py-1.5 rounded-xl bg-white border border-[#B5532F] text-[#B5532F] hover:bg-[#B5532F] hover:text-white font-mono text-xs uppercase tracking-wider font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0"
                 >
                   <Plus size={13} />
                   <span>Add Highlight</span>
@@ -1082,7 +1053,7 @@ export function AdminMetalFabrication() {
           <div className="flex justify-end pt-2 border-t border-[#E5D7C5]">
             <button
               type="submit"
-              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#B5532F] hover:bg-[#964223] text-white font-mono text-xs uppercase tracking-wider font-bold transition-all shadow-sm cursor-pointer"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#B5532F] hover:bg-[#964223] text-white font-mono text-xs uppercase tracking-wider font-bold transition-all shadow-sm cursor-pointer whitespace-nowrap"
             >
               <Save size={14} />
               <span>Save Overview & Ethos</span>
@@ -1739,7 +1710,7 @@ export function AdminMetalFabrication() {
           <div className="flex justify-end pt-2 border-t border-[#E5D7C5]">
             <button
               type="submit"
-              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#B5532F] hover:bg-[#964223] text-white font-mono text-xs uppercase tracking-wider font-bold transition-all shadow-sm cursor-pointer"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#B5532F] hover:bg-[#964223] text-white font-mono text-xs uppercase tracking-wider font-bold transition-all shadow-sm cursor-pointer whitespace-nowrap"
             >
               <Save size={14} />
               <span>Save CTA Banner</span>
@@ -1753,7 +1724,7 @@ export function AdminMetalFabrication() {
           =================================================================== */}
       <AnimatePresence>
         {highlightModal.open && (
-          <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="fixed inset-0 !mt-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -1852,7 +1823,7 @@ export function AdminMetalFabrication() {
           =================================================================== */}
       <AnimatePresence>
         {offeringModal.open && (
-          <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="fixed inset-0 !mt-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -2042,7 +2013,7 @@ export function AdminMetalFabrication() {
           =================================================================== */}
       <AnimatePresence>
         {stepModal.open && (
-          <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="fixed inset-0 !mt-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -2177,7 +2148,7 @@ export function AdminMetalFabrication() {
         {previewImage && (
           <div
             onClick={() => setPreviewImage(null)}
-            className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 cursor-pointer"
+            className="fixed inset-0 !mt-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 cursor-pointer"
           >
             <div className="relative max-w-4xl max-h-[85vh] bg-black rounded-2xl overflow-hidden border border-white/20">
               <button
@@ -2198,7 +2169,7 @@ export function AdminMetalFabrication() {
           =================================================================== */}
       <AnimatePresence>
         {deleteConfirm && (
-          <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="fixed inset-0 !mt-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -2241,7 +2212,7 @@ export function AdminMetalFabrication() {
           =================================================================== */}
       <AnimatePresence>
         {resetConfirmOpen && (
-          <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="fixed inset-0 !mt-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}

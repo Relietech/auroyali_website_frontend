@@ -110,7 +110,7 @@ export function AdminCarpentry() {
 
   // Settings Tab State (Hero & Category Settings)
   const [heroForm, setHeroForm] = useState(data.hero || DEFAULT_HERO_CONFIG);
-  const [heroImageInputMode, setHeroImageInputMode] = useState('url');
+  const [heroImageInputMode, setHeroImageInputMode] = useState('upload');
   const heroFileInputRef = useRef(null);
 
   // Toast feedback state
@@ -675,7 +675,7 @@ export function AdminCarpentry() {
 
         {/* TAB 5: HERO & CATEGORY SETTINGS */}
         {activeTab === 'settings' && (
-          <div className="pt-6 space-y-10 max-w-4xl">
+          <div className="pt-6 space-y-10 max-w-4xl mx-auto">
             
             {/* 1. Hero Banner Configuration */}
             <div className="bg-white rounded-2xl border border-[#E8D9CC] p-6 sm:p-8 shadow-xs">
@@ -782,23 +782,32 @@ export function AdminCarpentry() {
                         className="w-full py-4 px-4 rounded-xl border-2 border-dashed border-[#E8D9CC] hover:border-[#B5472B] bg-[#FAF6F1] flex items-center justify-center gap-2 text-xs font-mono uppercase tracking-wider text-[#6B5B52] hover:text-[#2A1A12] transition-colors cursor-pointer"
                       >
                         <Upload size={16} />
-                        <span>Select High-Resolution Hero Image</span>
+                        <span>Select Hero Image</span>
                       </button>
                     </div>
                   )}
 
                   {heroForm.heroImage && (
-                    <div className="mt-3 relative h-36 rounded-xl overflow-hidden border border-[#E8D9CC] bg-[#2A1A12]">
+                    <div className="mt-3 relative h-48 rounded-xl overflow-hidden border border-[#E8D9CC] bg-[#2A1A12]">
                       <img
                         src={heroForm.heroImage}
                         alt="Hero preview"
-                        className="w-full h-full object-cover opacity-75"
+                        className="w-full h-full object-cover"
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent flex items-end p-3">
+                      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent flex items-end p-3">
                         <span className="text-[10px] font-mono text-white/90">
                           Active Hero Preview
                         </span>
                       </div>
+                      <button
+                        type="button"
+                        onClick={() => setHeroForm(prev => ({ ...prev, heroImage: '' }))}
+                        className="absolute top-2.5 right-2.5 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-red-600/90 hover:bg-red-700 text-white text-[11px] font-mono font-bold shadow-sm transition-colors cursor-pointer"
+                        title="Delete hero image"
+                      >
+                        <Trash2 size={13} />
+                        <span>Delete</span>
+                      </button>
                     </div>
                   )}
                 </div>
@@ -847,26 +856,26 @@ export function AdminCarpentry() {
       {/* MODAL: ADD / EDIT CARPENTRY WORK */}
       <AnimatePresence>
         {isModalOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+          <div className="fixed inset-0 !mt-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs">
             <motion.div
               initial={{ opacity: 0, scale: 0.95, y: 15 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 15 }}
               transition={{ duration: 0.2 }}
-              className="bg-[#FAF6F1] rounded-2xl max-w-2xl w-full border border-[#E8D9CC] shadow-2xl overflow-hidden flex flex-col max-h-[92vh]"
+              className="bg-[#FAF6F1] rounded-2xl max-w-2xl w-full border border-[#E8D9CC] shadow-2xl overflow-hidden flex flex-col max-h-[86vh] sm:max-h-[92vh]"
             >
               {/* Modal Header */}
-              <div className="p-5 sm:p-6 bg-white border-b border-[#E8D9CC] flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-xl bg-[#FAF6F1] text-[#B5472B] flex items-center justify-center border border-[#E8D9CC]">
+              <div className="p-4 sm:p-6 bg-white border-b border-[#E8D9CC] flex items-center justify-between gap-3 shrink-0">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="w-9 h-9 rounded-xl bg-[#FAF6F1] text-[#B5472B] flex items-center justify-center border border-[#E8D9CC] shrink-0">
                     <Hammer size={18} />
                   </div>
-                  <div>
-                    <h3 className="font-heading text-xl font-semibold text-[#2A1A12]">
+                  <div className="min-w-0">
+                    <h3 className="font-heading text-lg sm:text-xl font-semibold text-[#2A1A12] truncate">
                       {modalMode === 'create' ? 'Upload Carpentry Work' : 'Edit Carpentry Work'}
                     </h3>
-                    <p className="text-xs text-[#6B5B52] font-mono">
-                      Add to public woodworking portfolio
+                    <p className="text-[11px] sm:text-xs text-[#6B5B52] font-mono truncate">
+                      {modalMode === 'create' ? 'Add to public woodworking portfolio' : 'Update woodworking portfolio item'}
                     </p>
                   </div>
                 </div>
@@ -874,14 +883,14 @@ export function AdminCarpentry() {
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="w-8 h-8 rounded-full bg-[#FAF6F1] hover:bg-[#E8D9CC] text-[#2A1A12] flex items-center justify-center transition-colors cursor-pointer"
+                  className="w-8 h-8 rounded-full bg-[#FAF6F1] hover:bg-[#E8D9CC] text-[#2A1A12] flex items-center justify-center transition-colors cursor-pointer shrink-0"
                 >
                   <X size={16} />
                 </button>
               </div>
 
               {/* Modal Body Form */}
-              <form onSubmit={handleSubmitWork} className="p-5 sm:p-6 overflow-y-auto space-y-5">
+              <form onSubmit={handleSubmitWork} className="p-4 sm:p-6 overflow-y-auto space-y-4 sm:space-y-5">
                 
                 {formError && (
                   <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs flex items-center gap-2">
@@ -895,22 +904,23 @@ export function AdminCarpentry() {
                   <label className="block text-xs font-mono uppercase tracking-wider text-[#6B5B52] font-semibold mb-1.5">
                     Category <span className="text-red-500">*</span>
                   </label>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  <div className="grid grid-cols-3 gap-1.5 sm:gap-2.5">
                     {categories.map((cat) => (
                       <button
                         key={cat.id}
                         type="button"
                         onClick={() => setFormData(prev => ({ ...prev, categoryId: cat.id }))}
-                        className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
+                        className={`p-2 sm:p-3 rounded-xl border text-left transition-all cursor-pointer ${
                           formData.categoryId === cat.id
                             ? 'bg-[#2A1A12] text-white border-[#2A1A12] shadow-xs'
                             : 'bg-white text-[#6B5B52] hover:text-[#2A1A12] border-[#E8D9CC]'
                         }`}
                       >
-                        <span className="text-[10px] font-mono block opacity-70">
-                          Category {cat.number}
+                        <span className="text-[9px] sm:text-[10px] font-mono block opacity-70">
+                          <span className="sm:hidden">Cat {cat.number}</span>
+                          <span className="hidden sm:inline">Category {cat.number}</span>
                         </span>
-                        <span className="font-heading text-sm font-semibold block leading-tight">
+                        <span className="font-heading text-xs sm:text-sm font-semibold block leading-tight mt-0.5">
                           {cat.title}
                         </span>
                       </button>
@@ -951,11 +961,11 @@ export function AdminCarpentry() {
 
                 {/* Suggested Tag Chips for active category with + Add New Field */}
                 <div>
-                  <div className="flex items-center justify-between mb-1.5">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-0.5 mb-2">
                     <span className="text-[10px] font-mono uppercase tracking-wider text-[#8A7970] block">
                       Suggested Tags for {categories.find(c => c.id === formData.categoryId)?.title}:
                     </span>
-                    <span className="text-[10px] font-mono text-[#8A7970]">
+                    <span className="text-[10px] font-mono text-[#8A7970]/80">
                       Click to select or create new
                     </span>
                   </div>
@@ -1271,7 +1281,7 @@ export function AdminCarpentry() {
       {/* DIALOG: CONFIRM DELETE WORK */}
       <AnimatePresence>
         {deleteConfirmItem && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+          <div className="fixed inset-0 !mt-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -1313,7 +1323,7 @@ export function AdminCarpentry() {
       {/* DIALOG: RESET DEFAULTS */}
       <AnimatePresence>
         {resetConfirmOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+          <div className="fixed inset-0 !mt-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -1357,7 +1367,7 @@ export function AdminCarpentry() {
         {previewImage && (
           <div
             onClick={() => setPreviewImage(null)}
-            className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4 cursor-zoom-out"
+            className="fixed inset-0 !mt-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4 cursor-zoom-out"
           >
             <div 
               onClick={(e) => e.stopPropagation()} 

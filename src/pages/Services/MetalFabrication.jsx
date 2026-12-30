@@ -12,7 +12,6 @@ import {
 } from 'lucide-react';
 import WhatWeFabricateSection from '../../components/services/WhatWeFabricateSection';
 import MetalProjectGallerySection from '../../components/services/MetalProjectGallerySection';
-import FabricationProcessSection from '../../components/services/FabricationProcessSection';
 import { 
   getStoredMetalData, 
   subscribeToMetal, 
@@ -23,7 +22,6 @@ import {
 // Exports for backward compatibility
 export { fabricationOfferings } from '../../components/services/WhatWeFabricateSection';
 export { galleryProjects } from '../../components/services/MetalProjectGallerySection';
-export { fabricationProcess } from '../../components/services/FabricationProcessSection';
 
 /* ==========================================================================
    MAIN COMPONENT: MetalFabrication
@@ -230,53 +228,9 @@ export function MetalFabrication() {
       <WhatWeFabricateSection />
 
       {/* ===================================================================
-          4. FABRICATION PROCESS (Dynamic Connected Horizontal Timeline Pipeline)
-          =================================================================== */}
-      <FabricationProcessSection />
-
-      {/* ===================================================================
-          5. FILTERABLE PROJECT GALLERY (Dynamic Section with Lightbox)
+          4. FILTERABLE PROJECT GALLERY (Dynamic Section with Lightbox)
           =================================================================== */}
       <MetalProjectGallerySection />
-
-      {/* ===================================================================
-          6. CTA BAND (Terracotta / Spark Orange Banner)
-          =================================================================== */}
-      <section className="py-12 sm:py-20 bg-gradient-to-r from-[#B5532F] to-[#E8782A] text-white relative overflow-hidden">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center flex flex-col items-center space-y-4 sm:space-y-6">
-          
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 border border-white/30 text-white text-[10px] sm:text-xs font-mono uppercase tracking-[0.14em] font-semibold">
-            <Flame size={12} />
-            <span>{cta.eyebrow || "START YOUR PROJECT"}</span>
-          </div>
-
-          <h2 className="font-heading text-xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-white max-w-3xl leading-tight">
-            {cta.heading || "Have a metal work idea? Let's build it."}
-          </h2>
-
-          <p className="font-body text-white/90 text-xs sm:text-base md:text-lg max-w-xl font-light leading-relaxed">
-            {cta.description || "From precision laser-cut Corten façades to custom helical staircases and roof canopies, collaborate with AuroYali's master metal craftsmen."}
-          </p>
-
-          <div className="flex flex-col sm:flex-row items-center gap-3 sm:gap-4 pt-2 w-full sm:w-auto">
-            <Link
-              to={cta.buttonLink || "/contact"}
-              className="w-full sm:w-auto px-6 py-2.5 sm:px-8 sm:py-3.5 rounded-[12px] bg-white text-[#B5532F] hover:bg-[#FAF6F1] font-mono text-[11px] sm:text-xs uppercase tracking-[0.14em] font-bold transition-all shadow-lg hover:shadow-xl hover:-translate-y-0.5 text-center"
-            >
-              {cta.buttonText || "Get a Free Estimate"}
-            </Link>
-
-            <a
-              href={cta.phoneLink || "tel:+918940000126"}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 sm:px-7 sm:py-3.5 rounded-[12px] bg-black/20 hover:bg-black/30 text-white font-mono text-[11px] sm:text-xs uppercase tracking-[0.14em] font-semibold transition-all border border-white/20 text-center"
-            >
-              <Phone size={13} />
-              <span>{cta.phoneText || "Call Us (+91 89400 00126)"}</span>
-            </a>
-          </div>
-
-        </div>
-      </section>
 
       {/* ===================================================================
           7. STICKY MOBILE CTA BAR

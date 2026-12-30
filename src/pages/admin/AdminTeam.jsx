@@ -29,58 +29,21 @@ import {
   updateCsebProduction,
   resetTeamToDefault,
   subscribeToTeam,
-  TEAM_SECTIONS
+  TEAM_SECTIONS,
+  getStoredAboutMedia,
+  saveAboutMedia
 } from '../../services/teamStore';
+import { uploadImageOrDataUrl } from '../../services/apiClient';
 
 const FALLBACK_AVATAR =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' fill='%23e5d5c0'%3E%3Crect width='200' height='200' fill='%23d2b48c'/%3E%3Ccircle cx='100' cy='75' r='40' fill='%23faf6f1'/%3E%3Cpath d='M30 180 c0-40 30-65 70-65 s70 25 70 65' fill='%23faf6f1'/%3E%3C/svg%3E";
 
-// Helper to read and compress local photo files to safe base64 Data URLs
-const readImageFileAsDataUrl = (file) => {
-  return new Promise((resolve, reject) => {
-    if (!file) return reject(new Error('No file provided'));
-    if (!file.type.startsWith('image/')) {
-      return reject(new Error('Please select an image file (PNG, JPG, WebP)'));
-    }
-
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const img = new Image();
-      img.onload = () => {
-        // Resize to maximum 1200x1200 preserving aspect ratio
-        const maxDimension = 1200;
-        let width = img.width;
-        let height = img.height;
-
-        if (width > maxDimension || height > maxDimension) {
-          if (width > height) {
-            height = Math.round((height * maxDimension) / width);
-            width = maxDimension;
-          } else {
-            width = Math.round((width * maxDimension) / height);
-            height = maxDimension;
-          }
-        }
-
-        const canvas = document.createElement('canvas');
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, width, height);
-
-        const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.85);
-        resolve(compressedDataUrl);
-      };
-      img.onerror = () => resolve(e.target.result);
-      img.src = e.target.result;
-    };
-    reader.onerror = () => reject(new Error('Failed to read photo file'));
-    reader.readAsDataURL(file);
-  });
-};
+const readImageFileAsDataUrl = (file) => uploadImageOrDataUrl(file, 1200, 0.85);
 
 export function AdminTeam() {
   const [teamData, setTeamData] = useState(() => getStoredTeamData());
+  const [aboutMedia, setAboutMedia] = useState(() => getStoredAboutMedia());
+  const [uploadingSlot, setUploadingSlot] = useState(null);
   const [activeTab, setActiveTab] = useState('all'); // 'all' | 'management' | 'administration' | 'siteEngineers' | 'artisans' | 'csebProduction' | 'caretakers'
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -142,7 +105,7 @@ export function AdminTeam() {
     const list = [];
 
     (teamData.management?.members || []).forEach((m) => {
-      list.push({ ...m, sectionKey: 'management', sectionLabel: 'Leadership' });
+      list.push({ ...m, sectionKey: 'management', sectionLabel: 'Management' });
     });
     (teamData.administration?.members || []).forEach((m) => {
       list.push({ ...m, sectionKey: 'administration', sectionLabel: 'Administration' });
@@ -243,6 +206,23 @@ export function AdminTeam() {
     }
   };
 
+  const handleAboutMediaUpload = async (slotKey, label, e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      setUploadingSlot(slotKey);
+      const uploadedUrl = await readImageFileAsDataUrl(file);
+      const next = saveAboutMedia({ [slotKey]: uploadedUrl });
+      setAboutMedia(next);
+      showToast(`${label} updated!`);
+      e.target.value = '';
+    } catch (err) {
+      showToast(err.message || `Failed to upload ${label}`);
+    } finally {
+      setUploadingSlot(null);
+    }
+  };
+
   // Save member
   const handleSaveMember = (e) => {
     e.preventDefault();
@@ -257,8 +237,8 @@ export function AdminTeam() {
         selectedSection === 'csebProduction'
           ? 'Updated CSEB Production Team details'
           : editingMember
-          ? `Updated ${saved.name}`
-          : `Added ${saved.name} to ${TEAM_SECTIONS.find(s => s.key === selectedSection)?.label}`
+            ? `Updated ${saved.name}`
+            : `Added ${saved.name} to ${TEAM_SECTIONS.find(s => s.key === selectedSection)?.label}`
       );
       setIsMemberModalOpen(false);
       setEditingMember(null);
@@ -327,50 +307,53 @@ export function AdminTeam() {
       {/* 1. PAGE TITLE & PRIMARY ACTIONS */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-[#E5D7C5]/60">
         <div>
-          <div className="flex items-center gap-2 mb-1">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#B5532F]/10 border border-[#B5532F]/20 text-[#B5532F] text-[10px] sm:text-xs font-mono font-bold uppercase tracking-wider">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 mb-2">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#B5532F]/10 border border-[#B5532F]/20 text-[#B5532F] text-[10px] sm:text-xs font-mono font-bold uppercase tracking-wider whitespace-nowrap shrink-0">
               <Users size={11} />
               <span>Guild Directory</span>
             </span>
-            <span className="text-xs font-mono text-[#865430]/70">•</span>
-            <span className="text-xs font-mono text-[#524336]/80">
-              {metrics.total} active artisans & directors
+            <span className="hidden sm:inline text-xs font-mono text-[#865430]/70">•</span>
+            <span className="text-[11px] sm:text-xs font-mono text-[#524336]/80 whitespace-nowrap">
+              {metrics.total} active artisans &amp; directors
             </span>
           </div>
 
           <h1 className="font-heading text-2xl sm:text-3xl md:text-4xl font-black text-[#2F1F13] tracking-tight">
-            About Page Team & Guild
+            About Page Team &amp; Guild
           </h1>
           <p className="text-xs sm:text-sm text-[#524336] mt-0.5 font-light">
-            Manage member profiles, roles, and portraits displayed on the website's About page across Leadership, Administration, Site Engineers, Artisans, CSEB Production, and Caretakers.
+            Manage member profiles, roles, and portraits displayed on the website&apos;s About page across Management, Administration, Site Engineers, Artisans, CSEB Production, and Caretakers.
           </p>
         </div>
 
         {/* Action Buttons */}
-        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-          <button
-            type="button"
-            onClick={() => setIsResetConfirmOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-[#E5D7C5] text-[#865430] hover:text-[#B5532F] text-xs font-mono uppercase tracking-wider transition-all shadow-2xs active:scale-95 cursor-pointer"
-            title="Reset all team sections back to default seed roster"
-          >
-            <RotateCcw size={13} />
-            <span className="hidden sm:inline">Reset Defaults</span>
-          </button>
+        <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 shrink-0 w-full md:w-auto">
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setIsResetConfirmOpen(true)}
+              className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-[#E5D7C5] text-[#865430] hover:text-[#B5532F] text-xs font-mono uppercase tracking-wider transition-all shadow-2xs active:scale-95 cursor-pointer whitespace-nowrap shrink-0"
+              title="Reset all team sections back to default seed roster"
+            >
+              <RotateCcw size={13} />
+              <span className="sm:hidden">Reset</span>
+              <span className="hidden sm:inline">Reset Defaults</span>
+            </button>
 
-          <button
-            type="button"
-            onClick={handleOpenCsebModal}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-[#E5D7C5] hover:border-[#7A8B69] text-[#2F1F13] hover:text-[#7A8B69] text-xs font-mono uppercase tracking-wider font-semibold transition-all shadow-2xs active:scale-95 cursor-pointer"
-          >
-            <HardHat size={14} className="text-[#7A8B69]" />
-            <span>Edit CSEB Team</span>
-          </button>
+            <button
+              type="button"
+              onClick={handleOpenCsebModal}
+              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-[#E5D7C5] hover:border-[#7A8B69] text-[#2F1F13] hover:text-[#7A8B69] text-xs font-mono uppercase tracking-wider font-semibold transition-all shadow-2xs active:scale-95 cursor-pointer whitespace-nowrap"
+            >
+              <HardHat size={14} className="text-[#7A8B69]" />
+              <span>Edit CSEB Team</span>
+            </button>
+          </div>
 
           <button
             type="button"
             onClick={() => handleOpenAddModal(activeTab)}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#B5532F] hover:bg-[#9C4424] text-white text-xs font-mono uppercase tracking-widest font-bold shadow-md hover:shadow-lg transition-all active:scale-95 cursor-pointer"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#B5532F] hover:bg-[#9C4424] text-white text-xs font-mono uppercase tracking-widest font-bold shadow-md hover:shadow-lg transition-all active:scale-95 cursor-pointer whitespace-nowrap"
           >
             <Plus size={15} />
             <span>Add Member</span>
@@ -381,7 +364,7 @@ export function AdminTeam() {
       {/* 2. SECTION STATS OVERVIEW - KPI CARDS */}
       <section className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
         {[
-          { label: 'Leadership', count: metrics.management, key: 'management', icon: Users, color: '#B5532F', desc: 'Strategy & Leads' },
+          { label: 'Management', count: metrics.management, key: 'management', icon: Users, color: '#B5532F', desc: 'Strategy & Leads' },
           { label: 'Administration', count: metrics.administration, key: 'administration', icon: Building, color: '#865430', desc: 'Studio Ops' },
           { label: 'Site Engineers', count: metrics.siteEngineers, key: 'siteEngineers', icon: HardHat, color: '#7A8B69', desc: 'Site Engineering' },
           { label: 'Artisans', count: metrics.artisans, key: 'artisans', icon: Award, color: '#C98A4B', desc: 'Master Crafts' },
@@ -394,11 +377,10 @@ export function AdminTeam() {
             <div
               key={stat.key}
               onClick={() => setActiveTab(stat.key)}
-              className={`bg-white rounded-2xl p-4 border transition-all cursor-pointer relative overflow-hidden group hover:shadow-xs select-none ${
-                isActive
-                  ? 'border-[#B5532F] ring-2 ring-[#B5532F]/15 shadow-sm'
-                  : 'border-[#E5D7C5] hover:border-[#B5532F]/40'
-              }`}
+              className={`bg-white rounded-2xl p-4 border transition-all cursor-pointer relative overflow-hidden group hover:shadow-xs select-none ${isActive
+                ? 'border-[#B5532F] ring-2 ring-[#B5532F]/15 shadow-sm'
+                : 'border-[#E5D7C5] hover:border-[#B5532F]/40'
+                }`}
             >
               <div className="flex items-center justify-between text-[#865430]">
                 <span className="text-[11px] font-mono uppercase tracking-wider truncate font-semibold">
@@ -422,6 +404,82 @@ export function AdminTeam() {
         })}
       </section>
 
+      {/* ABOUT US PAGE PHOTOS */}
+      <section className="bg-white rounded-2xl p-4 sm:p-5 border border-[#E5D7C5] shadow-xs space-y-4">
+        <div>
+          <h2 className="font-heading text-base font-bold text-[#2F1F13]">
+            About Us Page Photos
+          </h2>
+          <p className="text-xs text-[#524336]">
+            Manage the Cover Banner, Founded in 2012, Our Vision, and Our Mission photos on the public About Us page.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {[
+            { key: 'bgImage', label: 'Cover Banner' },
+            { key: 'storyImage', label: 'Founded in 2012' },
+            { key: 'visionImage', label: 'Who We Are: Vision' },
+            { key: 'missionImage', label: 'Who We Are: Mission' },
+          ].map((slot) => {
+            const imgUrl = aboutMedia[slot.key];
+            const isUploading = uploadingSlot === slot.key;
+            return (
+              <div
+                key={slot.key}
+                className="rounded-xl border border-[#E5D7C5] bg-[#FAF7F2]/60 overflow-hidden flex flex-col"
+              >
+                <div className="relative h-32 bg-stone-900">
+                  {imgUrl ? (
+                    <img
+                      src={imgUrl}
+                      alt={slot.label}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center text-[11px] font-mono text-stone-400">
+                      No image
+                    </div>
+                  )}
+                </div>
+                <div className="p-3 space-y-2 flex-1 flex flex-col justify-between">
+                  <span className="text-xs font-mono font-bold text-[#2F1F13] block">
+                    {slot.label}
+                  </span>
+                  <div className="flex items-center gap-1.5">
+                    <label className="flex-1 inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#B5532F] hover:bg-[#9C4424] text-white text-[11px] font-mono uppercase tracking-wider font-bold cursor-pointer transition-colors">
+                      <Upload size={12} />
+                      <span>{isUploading ? 'Uploading...' : 'Upload'}</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={(e) => handleAboutMediaUpload(slot.key, slot.label, e)}
+                        className="hidden"
+                        disabled={isUploading}
+                      />
+                    </label>
+                    {imgUrl && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const next = saveAboutMedia({ [slot.key]: '' });
+                          setAboutMedia(next);
+                          showToast(`${slot.label} removed`);
+                        }}
+                        className="p-1.5 rounded-lg bg-white border border-red-200 text-red-600 hover:bg-red-50 cursor-pointer transition-colors"
+                        title={`Delete ${slot.label}`}
+                      >
+                        <Trash2 size={13} />
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
       {/* 3. CONTROLS BAR: TABS & SEARCH */}
       <section className="bg-white rounded-2xl p-3 sm:p-4 border border-[#E5D7C5] shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-3">
         {/* Department Tabs */}
@@ -429,17 +487,15 @@ export function AdminTeam() {
           <button
             type="button"
             onClick={() => setActiveTab('all')}
-            className={`px-3 py-1.5 rounded-xl text-xs font-mono uppercase tracking-wider font-bold transition-all whitespace-nowrap cursor-pointer flex items-center gap-1.5 ${
-              activeTab === 'all'
-                ? 'bg-[#B5532F] text-white shadow-2xs'
-                : 'text-[#524336] hover:bg-[#FAF7F2] hover:text-[#B5532F]'
-            }`}
+            className={`px-3 py-1.5 rounded-xl text-xs font-mono uppercase tracking-wider font-bold transition-all whitespace-nowrap cursor-pointer flex items-center gap-1.5 ${activeTab === 'all'
+              ? 'bg-[#B5532F] text-white shadow-2xs'
+              : 'text-[#524336] hover:bg-[#FAF7F2] hover:text-[#B5532F]'
+              }`}
           >
             <span>All</span>
             <span
-              className={`px-1.5 py-0.2 rounded-full text-[10px] font-mono font-bold ${
-                activeTab === 'all' ? 'bg-white/20 text-white' : 'bg-[#FAF7F2] text-[#865430] border border-[#E5D7C5]'
-              }`}
+              className={`px-1.5 py-0.2 rounded-full text-[10px] font-mono font-bold ${activeTab === 'all' ? 'bg-white/20 text-white' : 'bg-[#FAF7F2] text-[#865430] border border-[#E5D7C5]'
+                }`}
             >
               {allCategorizedMembers.length}
             </span>
@@ -453,17 +509,15 @@ export function AdminTeam() {
                 key={sec.key}
                 type="button"
                 onClick={() => setActiveTab(sec.key)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-mono uppercase tracking-wider font-bold transition-all whitespace-nowrap cursor-pointer flex items-center gap-1.5 ${
-                  isCurrent
-                    ? 'bg-[#B5532F] text-white shadow-2xs'
-                    : 'text-[#524336] hover:bg-[#FAF7F2] hover:text-[#B5532F]'
-                }`}
+                className={`px-3 py-1.5 rounded-xl text-xs font-mono uppercase tracking-wider font-bold transition-all whitespace-nowrap cursor-pointer flex items-center gap-1.5 ${isCurrent
+                  ? 'bg-[#B5532F] text-white shadow-2xs'
+                  : 'text-[#524336] hover:bg-[#FAF7F2] hover:text-[#B5532F]'
+                  }`}
               >
                 <span>{sec.label}</span>
                 <span
-                  className={`px-1.5 py-0.2 rounded-full text-[10px] font-mono font-bold ${
-                    isCurrent ? 'bg-white/20 text-white' : 'bg-[#FAF7F2] text-[#865430] border border-[#E5D7C5]'
-                  }`}
+                  className={`px-1.5 py-0.2 rounded-full text-[10px] font-mono font-bold ${isCurrent ? 'bg-white/20 text-white' : 'bg-[#FAF7F2] text-[#865430] border border-[#E5D7C5]'
+                    }`}
                 >
                   {count}
                 </span>
@@ -520,11 +574,10 @@ export function AdminTeam() {
           {displayedMembers.map((member) => (
             <div
               key={member.id}
-              className={`group bg-white rounded-2xl border p-4 shadow-2xs hover:shadow-md transition-all flex flex-col justify-between ${
-                member.isCollective
-                  ? 'border-[#7A8B69]/60 hover:border-[#7A8B69] ring-1 ring-[#7A8B69]/10'
-                  : 'border-[#E5D7C5] hover:border-[#B5532F]/50'
-              }`}
+              className={`group bg-white rounded-2xl border p-4 shadow-2xs hover:shadow-md transition-all flex flex-col justify-between ${member.isCollective
+                ? 'border-[#7A8B69]/60 hover:border-[#7A8B69] ring-1 ring-[#7A8B69]/10'
+                : 'border-[#E5D7C5] hover:border-[#B5532F]/50'
+                }`}
             >
               <div>
                 {/* Photo & Badge */}
@@ -536,11 +589,10 @@ export function AdminTeam() {
                   />
                   <div className="absolute top-2 left-2 flex items-center gap-1.5">
                     <span
-                      className={`px-2 py-0.5 rounded-full text-[9px] font-mono uppercase font-bold tracking-wider shadow-xs ${
-                        member.isCollective
-                          ? 'bg-[#7A8B69] text-white'
-                          : 'bg-white/95 text-[#2F1F13]'
-                      }`}
+                      className={`px-2 py-0.5 rounded-full text-[9px] font-mono uppercase font-bold tracking-wider shadow-xs ${member.isCollective
+                        ? 'bg-[#7A8B69] text-white'
+                        : 'bg-white/95 text-[#2F1F13]'
+                        }`}
                     >
                       {member.isCollective ? 'Collective' : member.sectionLabel}
                     </span>
@@ -608,7 +660,7 @@ export function AdminTeam() {
       {/* MODAL 1: ADD / EDIT TEAM MEMBER & COLLECTIVES */}
       {/* ======================================================== */}
       {isMemberModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fadeIn">
+        <div className="fixed inset-0 !mt-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fadeIn">
           <div
             onClick={(e) => e.stopPropagation()}
             className="w-full max-w-lg bg-white rounded-2xl shadow-2xl border border-[#E5D7C5] p-6 space-y-5 max-h-[90vh] overflow-y-auto font-sans"
@@ -623,8 +675,8 @@ export function AdminTeam() {
                   {selectedSection === 'csebProduction'
                     ? 'Edit CSEB Production Team'
                     : editingMember
-                    ? `Edit ${editingMember.name}`
-                    : 'Add Guild Member'}
+                      ? `Edit ${editingMember.name}`
+                      : 'Add Guild Member'}
                 </h3>
               </div>
               <button
@@ -717,11 +769,10 @@ export function AdminTeam() {
                           key={h}
                           type="button"
                           onClick={() => setMemberForm({ ...memberForm, height: h })}
-                          className={`px-2 py-1 rounded text-[10px] border cursor-pointer ${
-                            memberForm.height === h
-                              ? 'bg-[#B5532F] text-white border-[#B5532F]'
-                              : 'bg-white border-[#E5D7C5] text-[#524336]'
-                          }`}
+                          className={`px-2 py-1 rounded text-[10px] border cursor-pointer ${memberForm.height === h
+                            ? 'bg-[#B5532F] text-white border-[#B5532F]'
+                            : 'bg-white border-[#E5D7C5] text-[#524336]'
+                            }`}
                         >
                           {h}px
                         </button>
@@ -739,11 +790,10 @@ export function AdminTeam() {
 
                 {memberForm.image && (
                   <div
-                    className={`relative ${
-                      selectedSection === 'csebProduction'
-                        ? 'aspect-[16/9]'
-                        : 'aspect-[4/3] max-h-52'
-                    } rounded-xl overflow-hidden bg-stone-900 border border-[#E5D7C5]`}
+                    className={`relative ${selectedSection === 'csebProduction'
+                      ? 'aspect-[16/9]'
+                      : 'aspect-[4/3] max-h-52'
+                      } rounded-xl overflow-hidden bg-stone-900 border border-[#E5D7C5]`}
                   >
                     <img
                       src={memberForm.image}
@@ -756,10 +806,11 @@ export function AdminTeam() {
                         setMemberForm({ ...memberForm, image: '' });
                         setUrlInput('');
                       }}
-                      className="absolute top-2 right-2 p-1.5 rounded-lg bg-black/60 hover:bg-black/80 text-white transition-colors cursor-pointer"
-                      title="Remove photo"
+                      className="absolute top-2 right-2 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-red-600/90 hover:bg-red-700 text-white text-[11px] font-mono font-bold shadow-sm transition-colors cursor-pointer"
+                      title="Delete photo"
                     >
-                      <X size={14} />
+                      <Trash2 size={13} />
+                      <span>Delete</span>
                     </button>
                   </div>
                 )}
@@ -825,8 +876,8 @@ export function AdminTeam() {
                     {selectedSection === 'csebProduction'
                       ? 'Save CSEB Team'
                       : editingMember
-                      ? 'Update Member'
-                      : 'Save Member'}
+                        ? 'Update Member'
+                        : 'Save Member'}
                   </span>
                 </button>
               </div>
@@ -839,7 +890,7 @@ export function AdminTeam() {
       {/* MODAL 2: DELETE CONFIRMATION */}
       {/* ======================================================== */}
       {deletingTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fadeIn">
+        <div className="fixed inset-0 !mt-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fadeIn">
           <div className="w-full max-w-sm bg-white rounded-2xl shadow-2xl border border-[#E5D7C5] p-6 space-y-4 text-center">
             <div className="w-12 h-12 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto">
               <Trash2 size={22} />
@@ -874,7 +925,7 @@ export function AdminTeam() {
       {/* MODAL 4: RESET CONFIRMATION */}
       {/* ======================================================== */}
       {isResetConfirmOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fadeIn">
+        <div className="fixed inset-0 !mt-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fadeIn">
           <div className="w-full max-w-sm bg-white rounded-2xl shadow-2xl border border-[#E5D7C5] p-6 space-y-4 text-center">
             <div className="w-12 h-12 rounded-full bg-[#FAF7F2] border border-[#E5D7C5] text-[#B5532F] flex items-center justify-center mx-auto">
               <RotateCcw size={22} />
@@ -882,7 +933,7 @@ export function AdminTeam() {
             <div className="space-y-1">
               <h3 className="font-heading font-black text-xl text-[#2F1F13]">Reset to Seed Roster?</h3>
               <p className="text-xs text-[#524336] leading-relaxed">
-                This will reset all sections (Leadership, Administration, Site Engineers, Artisans, CSEB, Caretakers) back to the original Auroville guild roster.
+                This will reset all sections (Management, Administration, Site Engineers, Artisans, CSEB, Caretakers) back to the original Auroville guild roster.
               </p>
             </div>
             <div className="flex items-center justify-center gap-2 pt-2">

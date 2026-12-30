@@ -3,10 +3,12 @@ import {
   rammedEarthImage, 
   ferrocementImage, 
   timbrelVaultImage, 
-  bambooJoineryImage 
+  bambooImage,
+  bambooJoineryImage
 } from '../data/workshopImages';
 
 const WORKSHOPS_STORAGE_KEY = 'auroyali_offered_workshops_v1';
+import { apiRequest, getAuthToken } from './apiClient';
 const WORKSHOPS_UPDATE_EVENT = 'auroyali_workshops_updated';
 
 /**
@@ -16,9 +18,9 @@ export const DEFAULT_OFFERED_WORKSHOPS = [
   {
     id: "cseb-workshop",
     num: "01",
-    title: "CSEB Workshop",
+    title: "CSEB Making",
     tag: "Compressed Stabilised Earth Blocks",
-    desc: "Hands-on experience in soil testing, stabilizer formulation, brick press production, and constructing load-bearing earth masonry arches and vaults.",
+    desc: "Compressed stabilised earth blocks (CSEB) technology has its roots in the millenia old tradition of building with raw earth. Since the 1950s, through research and development in both the field and the lab, a solid basis for CSEB technology has been achieved.",
     image: csebImage,
     alt: "Compressed Stabilised Earth Blocks (CSEB)",
     modules: [
@@ -32,9 +34,9 @@ export const DEFAULT_OFFERED_WORKSHOPS = [
   {
     id: "rammed-earth-workshop",
     num: "02",
-    title: "Rammed Earth Workshop",
+    title: "Rammed Earth",
     tag: "Solid Earth Wall Engineering",
-    desc: "A damp mix of subsoil, sand, and stabilizer is compacted inside precision formwork to create monolithic, high-thermal-mass load-bearing walls.",
+    desc: "Building a rammed earth wall involves compressing a damp mixture of earth that has suitable proportions of sand, gravel and clay into an externally supported frame, creating a solid wall of earth.",
     image: rammedEarthImage,
     alt: "Compacted layered Rammed Earth wall",
     modules: [
@@ -48,9 +50,9 @@ export const DEFAULT_OFFERED_WORKSHOPS = [
   {
     id: "ferrocement-workshop",
     num: "03",
-    title: "Ferro Cement Workshop",
+    title: "Ferrocement",
     tag: "Thin-Shell Wire Mesh Architecture",
-    desc: "Cement mortar reinforced with layers of continuous wire mesh produces lightweight, ductile, high-strength curved roofs, channels, and sculptures.",
+    desc: "Cement mortar is reinforced with layers of continuous and small diameter wire meshes. This technique helps create flexible walls and roofs, furnitures and many other sculptures.",
     image: ferrocementImage,
     alt: "Ferrocement wire mesh reinforcement",
     modules: [
@@ -60,11 +62,25 @@ export const DEFAULT_OFFERED_WORKSHOPS = [
     ]
   },
   {
-    id: "timbrel-vault-workshop",
+    id: "bamboo-workshop",
     num: "04",
-    title: "Timbrel Vault Workshop",
+    title: "Bamboo",
+    tag: "Structural Bamboo & Joinery",
+    desc: "Bamboo is an excellent natural material that is flexible, lightweight and creates an earthy aesthetic. Various joining techniques are explored that can be used to make various structures, furniture and other handicrafts.",
+    image: bambooImage,
+    alt: "Structural Bamboo Construction and Joinery",
+    modules: [
+      "Species selection & non-toxic preservation",
+      "Bamboo cutting & joining techniques",
+      "Structural frames, furniture & handicrafts"
+    ]
+  },
+  {
+    id: "timbrel-vault-workshop",
+    num: "05",
+    title: "Timbrel Vault",
     tag: "Self-Supporting Catalan Masonry",
-    desc: "Parabolic and catenary vaulting structures built from thin, lightweight terracotta tiles that support themselves in pure compression without heavy formwork.",
+    desc: "Timbrel vaults are usually parabolic structures that are constructed with thin, light bricks that support themselves.",
     image: timbrelVaultImage,
     alt: "Timbrel vault parabolic masonry arches",
     modules: [
@@ -72,21 +88,6 @@ export const DEFAULT_OFFERED_WORKSHOPS = [
       "Theory on the technique",
       "Making of Frame Work & centering guides",
       "Constructing the Vault"
-    ]
-  },
-  {
-    id: "natural-plasters-workshop",
-    num: "05",
-    title: "Natural Plasters & Finishes",
-    tag: "Lime Oxide & Breathable Finishes",
-    desc: "Artisanal wall and flooring finishes combining aged slaked lime, natural earth plasters, mineral pigments, and seamless hand-cast oxide floors.",
-    image: bambooJoineryImage,
-    alt: "Natural Plasters, Lime Oxide & Oxide Flooring",
-    modules: [
-      "Natural earth plasters & clay renders",
-      "Lime oxide & breathable wall finishes",
-      "Seamless hand-cast oxide flooring",
-      "Concrete finishes and stone polishing"
     ]
   }
 ];
@@ -120,7 +121,7 @@ export function getStoredOfferedWorkshops() {
 export function getOfferedWorkshopById(id) {
   if (!id) return null;
   const all = getStoredOfferedWorkshops();
-  return all.find((w) => w.id === id) || null;
+  return all.find((w) => String(w.id) === String(id) || w.slug === String(id)) || null;
 }
 
 /**
@@ -212,6 +213,38 @@ export function saveOfferedWorkshop(workshopData) {
   }));
 
   persistWorkshops(updatedList);
+
+  if (getAuthToken()) {
+    const existingRecord = existingIdx !== -1 ? current[existingIdx] : null;
+    const dbId = formattedWorkshop.dbId || existingRecord?.dbId || (Number.isInteger(Number(formattedWorkshop.id)) ? Number(formattedWorkshop.id) : null);
+    const payload = {
+      slug_id: String(formattedWorkshop.id),
+      num: formattedWorkshop.num || '01',
+      title: formattedWorkshop.title,
+      tag: formattedWorkshop.tag,
+      description: formattedWorkshop.desc,
+      image: formattedWorkshop.image || null,
+      alt: formattedWorkshop.alt || null,
+      modules: formattedWorkshop.modules,
+    };
+
+    if (existingIdx !== -1 && dbId) {
+      apiRequest(`/admin/workshops/${dbId}`, { method: 'PUT', auth: true, body: payload })
+        .catch((err) => console.warn('Workshop update API sync failed:', err.message));
+    } else {
+      apiRequest('/admin/workshops', { method: 'POST', auth: true, body: payload })
+        .then((res) => {
+          if (res?.data?.id) {
+            const synced = getStoredOfferedWorkshops().map((w) =>
+              w.id === formattedWorkshop.id ? { ...w, dbId: res.data.id } : w
+            );
+            persistWorkshops(synced);
+          }
+        })
+        .catch((err) => console.warn('Workshop create API sync failed:', err.message));
+    }
+  }
+
   return formattedWorkshop;
 }
 
@@ -220,6 +253,7 @@ export function saveOfferedWorkshop(workshopData) {
  */
 export function deleteOfferedWorkshop(id) {
   const current = getStoredOfferedWorkshops();
+  const target = current.find(w => w.id === id);
   const updatedList = current
     .filter(w => w.id !== id)
     .map((w, idx) => ({
@@ -228,6 +262,13 @@ export function deleteOfferedWorkshop(id) {
     }));
 
   persistWorkshops(updatedList);
+
+  const dbId = target?.dbId || (Number.isInteger(Number(id)) ? Number(id) : null);
+  if (getAuthToken() && dbId) {
+    apiRequest(`/admin/workshops/${dbId}`, { method: 'DELETE', auth: true })
+      .catch((err) => console.warn('Workshop delete API sync failed:', err.message));
+  }
+
   return updatedList;
 }
 
@@ -488,6 +529,32 @@ export function saveGalleryItem(itemData) {
   }
 
   persistGalleryItems(updatedList);
+
+  if (getAuthToken() && existingIdx === -1) {
+    apiRequest('/admin/workshops/gallery', {
+      method: 'POST',
+      auth: true,
+      body: {
+        slug_id: String(formattedItem.id),
+        title: formattedItem.title,
+        category: formattedItem.category,
+        category_label: formattedItem.categoryLabel,
+        img: formattedItem.img,
+        tall: formattedItem.tall,
+        caption: formattedItem.caption || null,
+      },
+    })
+      .then((res) => {
+        if (res?.data?.id) {
+          const synced = getStoredGalleryItems().map((item) =>
+            item.id === formattedItem.id ? { ...item, dbId: res.data.id } : item
+          );
+          persistGalleryItems(synced);
+        }
+      })
+      .catch((err) => console.warn('Gallery create API sync failed:', err.message));
+  }
+
   return formattedItem;
 }
 
@@ -496,8 +563,16 @@ export function saveGalleryItem(itemData) {
  */
 export function deleteGalleryItem(id) {
   const current = getStoredGalleryItems();
+  const target = current.find(item => String(item.id) === String(id));
   const updatedList = current.filter(item => String(item.id) !== String(id));
   persistGalleryItems(updatedList);
+
+  const dbId = target?.dbId || (Number.isInteger(Number(id)) ? Number(id) : null);
+  if (getAuthToken() && dbId) {
+    apiRequest(`/admin/workshops/gallery/${dbId}`, { method: 'DELETE', auth: true })
+      .catch((err) => console.warn('Gallery delete API sync failed:', err.message));
+  }
+
   return updatedList;
 }
 

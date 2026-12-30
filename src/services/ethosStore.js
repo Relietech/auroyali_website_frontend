@@ -5,13 +5,14 @@
  */
 
 const STORAGE_KEY = 'auroyali_ethos_data_v1';
+import { apiRequest, getAuthToken, uploadImageOrDataUrl } from './apiClient';
 const UPDATE_EVENT = 'auroyali_ethos_updated';
 
 export const DEFAULT_ETHOS_DATA = {
   heading: {
     tag: 'The Auroville Ethos',
-    title: 'A conscious synthesis of vernacular wisdom and contemporary engineering.',
-    subtitle: 'Founded in 2012 in the international township of Auroville, AuroYali was born from an urgency to transform modern building methods into regenerative, earth-positive practices.',
+    title: 'AuroYali is a unit under Auroville Universal Town. We work to manifest a new consciousness in the field of building construction.',
+    subtitle: 'Our aim is to develop ourselves into a model organization in providing multi-disciplinary services and products necessary for construction. These services range from block making, architectural design, metal fabrication, carpentry works and painting. ',
   },
   showcaseImages: [
     {
@@ -90,6 +91,15 @@ export function saveEthosData(newData) {
     if (typeof window !== 'undefined') {
       window.dispatchEvent(new CustomEvent(UPDATE_EVENT, { detail: updated }));
     }
+
+    if (getAuthToken()) {
+      apiRequest('/admin/sections/ethos', {
+        method: 'PUT',
+        auth: true,
+        body: updated,
+      }).catch((err) => console.warn('Ethos API sync failed:', err.message));
+    }
+
     return updated;
   } catch (err) {
     console.error('[ethosStore] Error saving ethos data:', err);
@@ -123,44 +133,7 @@ export function subscribeToEthos(callback) {
 }
 
 export function readImageFileAsDataUrl(file, maxDimension = 1920, quality = 0.85) {
-  return new Promise((resolve, reject) => {
-    if (!file) return reject(new Error('No file provided'));
-    if (!file.type.startsWith('image/')) {
-      return reject(new Error('Please select a valid image file (JPG, PNG, WebP)'));
-    }
-
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const img = new Image();
-      img.onload = () => {
-        let width = img.width;
-        let height = img.height;
-
-        if (width > maxDimension || height > maxDimension) {
-          if (width > height) {
-            height = Math.round((height * maxDimension) / width);
-            width = maxDimension;
-          } else {
-            width = Math.round((width * maxDimension) / height);
-            height = maxDimension;
-          }
-        }
-
-        const canvas = document.createElement('canvas');
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, width, height);
-
-        const compressedDataUrl = canvas.toDataURL('image/jpeg', quality);
-        resolve(compressedDataUrl);
-      };
-      img.onerror = () => resolve(e.target.result);
-      img.src = e.target.result;
-    };
-    reader.onerror = () => reject(new Error('Failed to read image file'));
-    reader.readAsDataURL(file);
-  });
+  return uploadImageOrDataUrl(file, maxDimension, quality);
 }
 
 export default {

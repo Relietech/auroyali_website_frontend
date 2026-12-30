@@ -30,11 +30,12 @@ export function WorkshopEnrollModal({ isOpen, onClose, selectedWorkshop }) {
     name: '',
     email: '',
     phone: '',
-    profession: 'Architect / Designer',
+    profession: '',
     comments: ''
   });
 
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Sync when selectedWorkshop prop changes
@@ -77,8 +78,35 @@ export function WorkshopEnrollModal({ isOpen, onClose, selectedWorkshop }) {
 
   const activeWorkshop = workshopsData.find(w => w.id === currentWorkshopId) || workshopsData[0];
 
+  const validateEmail = (value) => {
+    const trimmed = (value || '').trim();
+    if (!trimmed) return 'Email address is required.';
+    if (!/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(trimmed)) {
+      return 'Please enter a valid email address.';
+    }
+    return '';
+  };
+
+  const validatePhone = (value) => {
+    const digits = (value || '').replace(/\D/g, '');
+    if (!digits) return 'Mobile number is required.';
+    if (digits.length !== 10) {
+      return 'Mobile number must be exactly 10 digits.';
+    }
+    return '';
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
+
+    const emailErr = validateEmail(formData.email);
+    const phoneErr = validatePhone(formData.phone);
+    if (emailErr || phoneErr) {
+      setErrors({ email: emailErr, phone: phoneErr });
+      return;
+    }
+
+    setErrors({});
     setIsSubmitting(true);
 
     try {
@@ -340,9 +368,21 @@ export function WorkshopEnrollModal({ isOpen, onClose, selectedWorkshop }) {
                         required
                         placeholder="maya@studio.com"
                         value={formData.email}
-                        onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                        className="w-full px-3.5 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl bg-white border border-[#E5D7C5] text-xs sm:text-sm text-[#2F1F13] placeholder:text-[#524336]/40 focus:outline-none focus:ring-2 focus:ring-[#B5532F]/40 focus:border-[#B5532F] shadow-xs transition-all"
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setFormData({ ...formData, email: val });
+                          if (errors.email) setErrors((prev) => ({ ...prev, email: validateEmail(val) }));
+                        }}
+                        onBlur={(e) => setErrors((prev) => ({ ...prev, email: validateEmail(e.target.value) }))}
+                        className={`w-full px-3.5 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl bg-white border text-xs sm:text-sm text-[#2F1F13] placeholder:text-[#524336]/40 focus:outline-none focus:ring-2 shadow-xs transition-all ${
+                          errors.email
+                            ? 'border-red-500 focus:ring-red-500/30 focus:border-red-500'
+                            : 'border-[#E5D7C5] focus:ring-[#B5532F]/40 focus:border-[#B5532F]'
+                        }`}
                       />
+                      {errors.email && (
+                        <p className="text-[11px] text-red-600 font-medium">{errors.email}</p>
+                      )}
                     </div>
                   </div>
 
@@ -355,12 +395,26 @@ export function WorkshopEnrollModal({ isOpen, onClose, selectedWorkshop }) {
                       </label>
                       <input
                         type="tel"
+                        inputMode="numeric"
+                        maxLength={10}
                         required
-                        placeholder="+91 98765 43210"
+                        placeholder="9876543210"
                         value={formData.phone}
-                        onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                        className="w-full px-3.5 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl bg-white border border-[#E5D7C5] text-xs sm:text-sm text-[#2F1F13] placeholder:text-[#524336]/40 focus:outline-none focus:ring-2 focus:ring-[#B5532F]/40 focus:border-[#B5532F] shadow-xs transition-all"
+                        onChange={(e) => {
+                          const digitsOnly = e.target.value.replace(/\D/g, '').slice(0, 10);
+                          setFormData({ ...formData, phone: digitsOnly });
+                          if (errors.phone) setErrors((prev) => ({ ...prev, phone: validatePhone(digitsOnly) }));
+                        }}
+                        onBlur={(e) => setErrors((prev) => ({ ...prev, phone: validatePhone(e.target.value) }))}
+                        className={`w-full px-3.5 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl bg-white border text-xs sm:text-sm text-[#2F1F13] placeholder:text-[#524336]/40 focus:outline-none focus:ring-2 shadow-xs transition-all ${
+                          errors.phone
+                            ? 'border-red-500 focus:ring-red-500/30 focus:border-red-500'
+                            : 'border-[#E5D7C5] focus:ring-[#B5532F]/40 focus:border-[#B5532F]'
+                        }`}
                       />
+                      {errors.phone && (
+                        <p className="text-[11px] text-red-600 font-medium">{errors.phone}</p>
+                      )}
                     </div>
 
                     <div className="space-y-1">
@@ -374,12 +428,13 @@ export function WorkshopEnrollModal({ isOpen, onClose, selectedWorkshop }) {
                           onChange={(e) => setFormData({ ...formData, profession: e.target.value })}
                           className="w-full appearance-none px-3.5 py-2.5 sm:py-3 pr-10 rounded-xl sm:rounded-2xl bg-white border border-[#E5D7C5] text-xs sm:text-sm text-[#2F1F13] focus:outline-none focus:ring-2 focus:ring-[#B5532F]/40 focus:border-[#B5532F] shadow-xs cursor-pointer transition-all"
                         >
-                          <option>Architect / Spatial Designer</option>
-                          <option>Civil / Structural Engineer</option>
-                          <option>Architecture Student / Researcher</option>
-                          <option>Contractor / Master Builder</option>
-                          <option>Homeowner / Eco Enthusiast</option>
-                          <option>Artisan / Craftsperson</option>
+                          <option value="">Select profession...</option>
+                          <option value="Architect / Spatial Designer">Architect / Spatial Designer</option>
+                          <option value="Civil / Structural Engineer">Civil / Structural Engineer</option>
+                          <option value="Architecture Student / Researcher">Architecture Student / Researcher</option>
+                          <option value="Contractor / Master Builder">Contractor / Master Builder</option>
+                          <option value="Homeowner / Eco Enthusiast">Homeowner / Eco Enthusiast</option>
+                          <option value="Artisan / Craftsperson">Artisan / Craftsperson</option>
                         </select>
                         <ChevronDown size={16} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#524336] pointer-events-none" />
                       </div>

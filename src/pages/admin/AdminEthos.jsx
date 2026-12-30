@@ -216,14 +216,14 @@ export function AdminEthos() {
       {/* 1. PAGE HEADER & ACTIONS */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-[#E5D7C5]/70">
         <div>
-          <div className="flex items-center gap-2 mb-1.5">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#B5532F]/10 border border-[#B5532F]/20 text-[#B5532F] text-[10px] sm:text-xs font-mono font-bold uppercase tracking-wider">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 mb-2">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#B5532F]/10 border border-[#B5532F]/20 text-[#B5532F] text-[10px] sm:text-xs font-mono font-bold uppercase tracking-wider whitespace-nowrap shrink-0">
               <Sparkles size={11} />
               <span>Homepage Narrative Manager</span>
             </span>
-            <span className="text-xs font-mono text-[#865430]/60">•</span>
-            <span className="text-xs font-mono text-[#524336]/80">
-              Philosophy & Veranda Synthesis
+            <span className="hidden sm:inline text-xs font-mono text-[#865430]/60">•</span>
+            <span className="text-[11px] sm:text-xs font-mono text-[#524336]/80 whitespace-nowrap">
+              Philosophy &amp; Veranda Synthesis
             </span>
           </div>
 
@@ -236,33 +236,36 @@ export function AdminEthos() {
         </div>
 
         {/* Primary Action Buttons */}
-        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-          <Link
-            to="/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-[#E5D7C5] hover:border-[#B5532F] text-[#2F1F13] hover:text-[#B5532F] text-xs font-mono uppercase tracking-wider font-semibold transition-all shadow-2xs active:scale-95"
-            title="View current live homepage"
-          >
-            <Eye size={14} className="text-[#865430]" />
-            <span>Live Homepage</span>
-            <ExternalLink size={12} className="text-[#865430]/60" />
-          </Link>
+        <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 shrink-0 w-full md:w-auto">
+          <div className="flex items-center gap-2">
+            <Link
+              to="/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-[#E5D7C5] hover:border-[#B5532F] text-[#2F1F13] hover:text-[#B5532F] text-xs font-mono uppercase tracking-wider font-semibold transition-all shadow-2xs active:scale-95 whitespace-nowrap"
+              title="View current live homepage"
+            >
+              <Eye size={14} className="text-[#865430]" />
+              <span>Live Homepage</span>
+              <ExternalLink size={12} className="text-[#865430]/60" />
+            </Link>
 
-          <button
-            type="button"
-            onClick={() => setShowResetModal(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-[#E5D7C5] text-[#865430] hover:text-[#B5532F] text-xs font-mono uppercase tracking-wider transition-all shadow-2xs active:scale-95 cursor-pointer"
-            title="Reset to factory defaults"
-          >
-            <RotateCw size={13} />
-            <span className="hidden sm:inline">Reset Defaults</span>
-          </button>
+            <button
+              type="button"
+              onClick={() => setShowResetModal(true)}
+              className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-[#E5D7C5] text-[#865430] hover:text-[#B5532F] text-xs font-mono uppercase tracking-wider transition-all shadow-2xs active:scale-95 cursor-pointer whitespace-nowrap shrink-0"
+              title="Reset to factory defaults"
+            >
+              <RotateCw size={13} />
+              <span className="sm:hidden">Reset</span>
+              <span className="hidden sm:inline">Reset Defaults</span>
+            </button>
+          </div>
 
           <button
             type="button"
             onClick={handleSave}
-            className="inline-flex items-center gap-2 px-4 sm:px-5 py-2 rounded-xl bg-[#B5532F] hover:bg-[#963A22] text-white font-mono text-xs uppercase tracking-wider font-bold transition-all shadow-md active:scale-95 cursor-pointer"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 sm:py-2 rounded-xl bg-[#B5532F] hover:bg-[#963A22] text-white font-mono text-xs uppercase tracking-wider font-bold transition-all shadow-md active:scale-95 cursor-pointer whitespace-nowrap"
           >
             <Save size={14} />
             <span>Save Changes</span>
@@ -353,7 +356,8 @@ export function AdminEthos() {
                     rows={2}
                     value={formData.heading?.title || ''}
                     onChange={(e) => updateHeading('title', e.target.value)}
-                    placeholder="A conscious synthesis of vernacular wisdom and contemporary engineering."
+                    placeholder="
+AuroYali is a unit under Auroville Universal Town. We work to manifest a new consciousness in the field of building construction."
                     className="w-full px-4 py-2.5 rounded-xl border border-[#E5D7C5] bg-white text-base font-heading font-semibold text-[#2F1F13] placeholder:text-[#865430]/40 focus:outline-none focus:ring-2 focus:ring-[#B5532F]/20 focus:border-[#B5532F] transition-all shadow-2xs"
                   />
                   <p className="text-[11px] text-[#865430] mt-1 font-light">
@@ -866,22 +870,22 @@ export function AdminEthos() {
           )}
 
           {/* Bottom Save Bar */}
-          <div className="flex items-center justify-between p-4 rounded-2xl bg-white border border-[#E5D7C5] shadow-xs">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-white border border-[#E5D7C5] shadow-xs">
             <span className="text-xs font-mono text-[#865430]">
               All edits sync across all visitor sessions.
             </span>
-            <div className="flex items-center gap-2.5">
+            <div className="grid grid-cols-[auto_1fr] sm:flex items-center gap-2.5 w-full sm:w-auto">
               <button
                 type="button"
                 onClick={() => setShowResetModal(true)}
-                className="px-3.5 py-2 rounded-xl border border-[#E5D7C5] text-xs font-mono uppercase tracking-wider text-[#865430] hover:text-[#B5532F] bg-white hover:bg-[#FAF7F2] transition-colors cursor-pointer"
+                className="px-3.5 py-2 rounded-xl border border-[#E5D7C5] text-xs font-mono uppercase tracking-wider text-[#865430] hover:text-[#B5532F] bg-white hover:bg-[#FAF7F2] transition-colors cursor-pointer whitespace-nowrap"
               >
                 Reset
               </button>
               <button
                 type="button"
                 onClick={handleSave}
-                className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-[#B5532F] hover:bg-[#963A22] text-white text-xs font-mono uppercase tracking-wider font-bold shadow-md hover:shadow-lg transition-all active:scale-95 cursor-pointer"
+                className="inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-2 rounded-xl bg-[#B5532F] hover:bg-[#963A22] text-white text-xs font-mono uppercase tracking-wider font-bold shadow-md hover:shadow-lg transition-all active:scale-95 cursor-pointer whitespace-nowrap"
               >
                 <Save size={14} />
                 <span>Save All Changes</span>
@@ -894,14 +898,14 @@ export function AdminEthos() {
         <div className="xl:col-span-5 sticky top-24 space-y-3">
           
           {/* Simulation Header */}
-          <div className="flex items-center justify-between px-1">
-            <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#7A8B69] animate-pulse" />
-              <span className="text-xs font-mono uppercase tracking-widest text-[#2F1F13] font-bold">
+          <div className="flex items-center justify-between gap-2 px-1">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#7A8B69] animate-pulse shrink-0" />
+              <span className="text-[11px] sm:text-xs font-mono uppercase tracking-wider sm:tracking-widest text-[#2F1F13] font-bold whitespace-nowrap">
                 Live Visitor Simulation
               </span>
             </div>
-            <span className="text-[10px] font-mono text-[#865430]">
+            <span className="text-[10px] font-mono text-[#865430] whitespace-nowrap shrink-0">
               Interactive Simulation
             </span>
           </div>
@@ -1035,7 +1039,7 @@ export function AdminEthos() {
       {/* Confirmation Reset Modal */}
       <AnimatePresence>
         {showResetModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+          <div className="fixed inset-0 !mt-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
             <motion.div
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}

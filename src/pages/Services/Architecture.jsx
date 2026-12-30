@@ -448,7 +448,7 @@ export function Architecture() {
               {processSection?.heading || "Architectural services we provide:"}
             </motion.h2>
             <motion.p variants={fadeInUp} className="font-body font-light text-sm sm:text-base md:text-lg text-[#6B5B52]">
-              {processSection?.subtitle || "Our architects guide your project with methodical attention to detail at each stage of design and construction."}
+              {processSection?.subtitle || "We put our full effort into creating the best architecture for our clients. We create both traditional and modern architecture. Our main priority is client’s need. We carefully plan each and every step for the construction of our clients’ buildings. Client satisfaction is most important to us. We have a well trained team. Our architects provide the following services:"}
             </motion.p>
           </motion.div>
 
@@ -542,7 +542,7 @@ export function Architecture() {
 
             {/* Main Heading */}
             <h2 className="font-heading text-2xl sm:text-3xl md:text-4xl lg:text-[48px] font-semibold text-[#2A1A12] leading-tight tracking-tight">
-              {alliedSection?.heading || "Our Design Services"}
+              {alliedSection?.heading || "Allied services:"}
             </h2>
 
             {/* One-line subtext in muted color */}

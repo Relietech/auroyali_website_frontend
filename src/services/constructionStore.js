@@ -6,6 +6,7 @@
  */
 
 export const CONSTRUCTION_STORAGE_KEY = 'auroyali_construction_data_v1';
+import { apiRequest, getAuthToken, uploadImageOrDataUrl } from './apiClient';
 export const CONSTRUCTION_UPDATE_EVENT = 'auroyali_construction_updated';
 
 export const DEFAULT_CONSTRUCTION_DATA = {
@@ -126,6 +127,13 @@ export function persistConstructionData(data) {
   try {
     localStorage.setItem(CONSTRUCTION_STORAGE_KEY, JSON.stringify(data));
     window.dispatchEvent(new CustomEvent(CONSTRUCTION_UPDATE_EVENT, { detail: data }));
+    if (getAuthToken()) {
+      apiRequest('/admin/sections/construction', {
+        method: 'PUT',
+        auth: true,
+        body: data,
+      }).catch((err) => console.warn('Construction API sync failed:', err.message));
+    }
   } catch (err) {
     console.error('Failed to persist construction data:', err);
   }
@@ -231,42 +239,5 @@ export function resetConstructionToDefault() {
  * Utility: Read and compress an uploaded image File as Data URL (base64)
  */
 export function readImageFileAsDataUrl(file, maxDimension = 1920, quality = 0.85) {
-  return new Promise((resolve, reject) => {
-    if (!file) return reject(new Error('No file provided'));
-    if (!file.type.startsWith('image/')) {
-      return reject(new Error('Please select a valid image file (JPG, PNG, WebP)'));
-    }
-
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const img = new Image();
-      img.onload = () => {
-        let width = img.width;
-        let height = img.height;
-
-        if (width > maxDimension || height > maxDimension) {
-          if (width > height) {
-            height = Math.round((height * maxDimension) / width);
-            width = maxDimension;
-          } else {
-            width = Math.round((width * maxDimension) / height);
-            height = maxDimension;
-          }
-        }
-
-        const canvas = document.createElement('canvas');
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, width, height);
-
-        const compressedDataUrl = canvas.toDataURL('image/jpeg', quality);
-        resolve(compressedDataUrl);
-      };
-      img.onerror = () => resolve(e.target.result);
-      img.src = e.target.result;
-    };
-    reader.onerror = () => reject(new Error('Failed to read photo file'));
-    reader.readAsDataURL(file);
-  });
+  return uploadImageOrDataUrl(file, maxDimension, quality);
 }

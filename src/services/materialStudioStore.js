@@ -5,6 +5,7 @@
  */
 
 const STORAGE_KEY = 'auroyali_material_studio_config_v1';
+import { apiRequest, getAuthToken, uploadFileToApi } from './apiClient';
 const UPDATE_EVENT = 'auroyali_material_studio_updated';
 const DB_NAME = 'Auroyali3D_DB';
 const DB_VERSION = 1;
@@ -148,6 +149,35 @@ export function updateMaterialStudioSettings(newSettings) {
     if (typeof window !== 'undefined') {
       window.dispatchEvent(new CustomEvent(UPDATE_EVENT, { detail: updated }));
     }
+
+    if (getAuthToken()) {
+      apiRequest('/admin/studio/material-studio', {
+        method: 'PUT',
+        auth: true,
+        body: {
+          active_source: updated.activeSource === 'upload' ? 'uploaded' : updated.activeSource,
+          model_name: updated.modelName || '',
+          model_size: updated.modelSize || '',
+          model_url: updated.modelUrl || '',
+          eyebrow: updated.eyebrow,
+          material_title: updated.materialTitle,
+          material_subtitle: updated.materialSubtitle,
+          density_label: updated.densityLabel,
+          density_value: updated.densityValue,
+          embodied_carbon_label: updated.embodiedCarbonLabel,
+          embodied_carbon_value: updated.embodiedCarbonValue,
+          thermal_lag_label: updated.thermalLagLabel,
+          thermal_lag_value: updated.thermalLagValue,
+          lifespan_label: updated.lifespanLabel,
+          lifespan_value: updated.lifespanValue,
+          composition_label: updated.compositionLabel,
+          composition_value: updated.compositionValue,
+          footer_left: updated.footerLeft,
+          footer_right: updated.footerRight,
+        },
+      }).catch((err) => console.warn('Material Studio API sync failed:', err.message));
+    }
+
     return updated;
   } catch (err) {
     console.error('Error saving Material Studio config:', err);
@@ -185,6 +215,22 @@ export async function saveUploadedMaterialModel(file) {
 
   const blob = new Blob([arrayBuffer], { type: 'model/gltf-binary' });
   cachedMaterialBlobUrl = URL.createObjectURL(blob);
+
+  if (getAuthToken()) {
+    try {
+      const uploaded = await uploadFileToApi(file, 'models');
+      if (uploaded?.url) {
+        return updateMaterialStudioSettings({
+          activeSource: 'url',
+          modelName: fileName,
+          modelSize: formattedSize,
+          modelUrl: uploaded.url,
+        });
+      }
+    } catch (err) {
+      console.warn('Material 3D model upload API failed, keeping IndexedDB copy:', err.message);
+    }
+  }
 
   const updated = updateMaterialStudioSettings({
     activeSource: 'upload',

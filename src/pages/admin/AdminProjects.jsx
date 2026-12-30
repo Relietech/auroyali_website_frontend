@@ -77,6 +77,7 @@ export function AdminProjects() {
 
   const [yearFilter, setYearFilter] = useState('');
   const [tempYearFilter, setTempYearFilter] = useState('');
+  const [stageFilter, setStageFilter] = useState('All'); // 'All' | 'Ongoing' | 'Completed'
 
   const [statusFilter, setStatusFilter] = useState([]);
   const [tempStatusFilter, setTempStatusFilter] = useState([]);
@@ -173,6 +174,7 @@ export function AdminProjects() {
   const handleResetStatusFilter = () => {
     setStatusFilter([]);
     setTempStatusFilter([]);
+    setStageFilter('All');
     setActiveFilterDropdown(null);
     setCurrentPage(1);
   };
@@ -193,6 +195,7 @@ export function AdminProjects() {
     setTempYearFilter('');
     setStatusFilter([]);
     setTempStatusFilter([]);
+    setStageFilter('All');
     setActiveFilterDropdown(null);
     setCurrentPage(1);
     showToast('All column filters cleared');
@@ -227,6 +230,12 @@ export function AdminProjects() {
             (c) => c.toLowerCase() === (p.category || '').toLowerCase()
           );
           if (!match) return false;
+        }
+
+        // Ongoing / Completed stage filter
+        if (stageFilter !== 'All') {
+          const stage = p.projectStage || p.project_stage || p.specs?.projectStage || 'Completed';
+          if (stage !== stageFilter) return false;
         }
 
         // Location search
@@ -459,720 +468,676 @@ export function AdminProjects() {
           </Link>
         </div>
       </div>
-        
-        {/* KPI METRIC CARDS */}
-        <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 md:gap-5">
-          {/* Total Projects */}
-          <div className="bg-white rounded-2xl p-4 sm:p-5 border border-[#E5D7C5] shadow-xs relative overflow-hidden group hover:border-[#B5532F]/40 transition-colors">
-            <div className="flex items-center justify-between text-[#865430]">
-              <span className="text-[11px] font-mono uppercase tracking-wider">Total Projects</span>
-              <Building size={16} className="text-[#B5532F]" />
-            </div>
-            <div className="mt-3 flex items-baseline gap-2">
-              <span className="font-heading font-black text-3xl sm:text-4xl text-[#2F1F13]">{metrics.total}</span>
-              <span className="text-xs text-[#7A8B69] font-mono">active</span>
-            </div>
-            <p className="text-[11px] text-[#524336]/70 mt-1">Across all spatial disciplines</p>
-          </div>
 
-          {/* Published */}
-          <div className="bg-white rounded-2xl p-4 sm:p-5 border border-[#E5D7C5] shadow-xs relative overflow-hidden group hover:border-[#7A8B69]/40 transition-colors">
-            <div className="flex items-center justify-between text-[#865430]">
-              <span className="text-[11px] font-mono uppercase tracking-wider">Published Live</span>
-              <CheckCircle2 size={16} className="text-[#7A8B69]" />
-            </div>
-            <div className="mt-3 flex items-baseline gap-2">
-              <span className="font-heading font-black text-3xl sm:text-4xl text-[#7A8B69]">{metrics.published}</span>
-              <span className="text-xs text-[#524336]/60 font-mono">public</span>
-            </div>
-            <p className="text-[11px] text-[#524336]/70 mt-1">Visible on visitor website</p>
+      {/* KPI METRIC CARDS */}
+      <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 md:gap-5">
+        {/* Total Projects */}
+        <div className="bg-white rounded-2xl p-4 sm:p-5 border border-[#E5D7C5] shadow-xs relative overflow-hidden group hover:border-[#B5532F]/40 transition-colors">
+          <div className="flex items-center justify-between text-[#865430]">
+            <span className="text-[11px] font-mono uppercase tracking-wider">Total Projects</span>
+            <Building size={16} className="text-[#B5532F]" />
           </div>
+          <div className="mt-3 flex items-baseline gap-2">
+            <span className="font-heading font-black text-3xl sm:text-4xl text-[#2F1F13]">{metrics.total}</span>
+            <span className="text-xs text-[#7A8B69] font-mono">active</span>
+          </div>
+          <p className="text-[11px] text-[#524336]/70 mt-1">Across all spatial disciplines</p>
+        </div>
 
-          {/* Drafts */}
-          <div className="bg-white rounded-2xl p-4 sm:p-5 border border-[#E5D7C5] shadow-xs relative overflow-hidden group hover:border-[#C98A4B]/40 transition-colors">
-            <div className="flex items-center justify-between text-[#865430]">
-              <span className="text-[11px] font-mono uppercase tracking-wider">Drafts & Staging</span>
-              <Layers size={16} className="text-[#C98A4B]" />
-            </div>
-            <div className="mt-3 flex items-baseline gap-2">
-              <span className="font-heading font-black text-3xl sm:text-4xl text-[#C98A4B]">{metrics.drafts}</span>
-              <span className="text-xs text-[#524336]/60 font-mono">hidden</span>
-            </div>
-            <p className="text-[11px] text-[#524336]/70 mt-1">In review or unreleased</p>
+        {/* Published */}
+        <div className="bg-white rounded-2xl p-4 sm:p-5 border border-[#E5D7C5] shadow-xs relative overflow-hidden group hover:border-[#7A8B69]/40 transition-colors">
+          <div className="flex items-center justify-between text-[#865430]">
+            <span className="text-[11px] font-mono uppercase tracking-wider">Published Live</span>
+            <CheckCircle2 size={16} className="text-[#7A8B69]" />
           </div>
+          <div className="mt-3 flex items-baseline gap-2">
+            <span className="font-heading font-black text-3xl sm:text-4xl text-[#7A8B69]">{metrics.published}</span>
+            <span className="text-xs text-[#524336]/60 font-mono">public</span>
+          </div>
+          <p className="text-[11px] text-[#524336]/70 mt-1">Visible on visitor website</p>
+        </div>
 
-          {/* Featured Highlights */}
-          <div className="bg-white rounded-2xl p-4 sm:p-5 border border-[#E5D7C5] shadow-xs relative overflow-hidden group hover:border-[#B5532F]/40 transition-colors">
-            <div className="flex items-center justify-between text-[#865430]">
-              <span className="text-[11px] font-mono uppercase tracking-wider">Featured Spots</span>
-              <Star size={16} className="text-[#B5532F] fill-[#B5532F]" />
-            </div>
-            <div className="mt-3 flex items-baseline gap-2">
-              <span className="font-heading font-black text-3xl sm:text-4xl text-[#B5532F]">{metrics.featured}</span>
-              <span className="text-xs text-[#524336]/60 font-mono">pinned</span>
-            </div>
-            <p className="text-[11px] text-[#524336]/70 mt-1">Highlighted on homepage showcase</p>
+        {/* Drafts */}
+        <div className="bg-white rounded-2xl p-4 sm:p-5 border border-[#E5D7C5] shadow-xs relative overflow-hidden group hover:border-[#C98A4B]/40 transition-colors">
+          <div className="flex items-center justify-between text-[#865430]">
+            <span className="text-[11px] font-mono uppercase tracking-wider">Drafts & Staging</span>
+            <Layers size={16} className="text-[#C98A4B]" />
           </div>
-        </section>
+          <div className="mt-3 flex items-baseline gap-2">
+            <span className="font-heading font-black text-3xl sm:text-4xl text-[#C98A4B]">{metrics.drafts}</span>
+            <span className="text-xs text-[#524336]/60 font-mono">hidden</span>
+          </div>
+          <p className="text-[11px] text-[#524336]/70 mt-1">In review or unreleased</p>
+        </div>
 
-        {/* 3. PROJECTS TABLE DISPLAY */}
-        {filteredProjects.length === 0 ? (
-          <div className="bg-white rounded-2xl p-12 text-center border border-[#E5D7C5] space-y-4">
-            <div className="w-14 h-14 rounded-full bg-[#FAF7F2] border border-[#E5D7C5] flex items-center justify-center mx-auto text-[#B5532F]">
-              <Building size={24} />
-            </div>
-            <h3 className="font-heading font-bold text-2xl text-[#2F1F13]">No projects found</h3>
-            <p className="text-xs sm:text-sm text-[#524336] max-w-sm mx-auto">
-              Your architectural portfolio has no entries yet. Add your first project using the "New Project" button above.
-            </p>
+        {/* Featured Highlights */}
+        <div className="bg-white rounded-2xl p-4 sm:p-5 border border-[#E5D7C5] shadow-xs relative overflow-hidden group hover:border-[#B5532F]/40 transition-colors">
+          <div className="flex items-center justify-between text-[#865430]">
+            <span className="text-[11px] font-mono uppercase tracking-wider">Featured Spots</span>
+            <Star size={16} className="text-[#B5532F] fill-[#B5532F]" />
           </div>
-        ) : (
-          /* ANT DESIGN STYLE TABLE VIEW */
-          <div className="space-y-3">
-            {/* Batch Action Toolbar when rows are selected */}
-            {selectedRowKeys.length > 0 && (
-              <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 rounded-xl bg-[#FAF7F2] border border-[#B5532F]/30 text-xs font-mono shadow-xs animate-fadeIn">
-                <div className="flex items-center gap-2 text-[#2F1F13]">
-                  <div className="w-4 h-4 rounded-[4px] bg-[#B5532F] text-white flex items-center justify-center">
-                    <Check size={12} strokeWidth={3} />
-                  </div>
-                  <span>Selected <strong>{selectedRowKeys.length}</strong> {selectedRowKeys.length === 1 ? 'item' : 'items'}</span>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedRowKeys([])}
-                    className="text-[#B5532F] hover:underline cursor-pointer ml-1 font-semibold"
-                  >
-                    Clear
-                  </button>
+          <div className="mt-3 flex items-baseline gap-2">
+            <span className="font-heading font-black text-3xl sm:text-4xl text-[#B5532F]">{metrics.featured}</span>
+            <span className="text-xs text-[#524336]/60 font-mono">pinned</span>
+          </div>
+          <p className="text-[11px] text-[#524336]/70 mt-1">Highlighted on homepage showcase</p>
+        </div>
+      </section>
+
+      {/* 3. PROJECTS TABLE DISPLAY */}
+      <div className="flex items-center justify-between gap-3 flex-wrap">
+        <div className="flex sm:inline-flex w-full sm:w-auto items-center p-1 rounded-xl bg-white border border-[#E5D7C5] shadow-2xs">
+          {[
+            { id: 'All', label: 'All Projects', count: projects.length },
+            {
+              id: 'Ongoing',
+              label: 'Ongoing',
+              count: projects.filter((p) => (p.projectStage || p.project_stage || p.specs?.projectStage || 'Completed') === 'Ongoing').length,
+            },
+            {
+              id: 'Completed',
+              label: 'Completed',
+              count: projects.filter((p) => (p.projectStage || p.project_stage || p.specs?.projectStage || 'Completed') === 'Completed').length,
+            },
+          ].map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => {
+                setStageFilter(tab.id);
+                setCurrentPage(1);
+              }}
+              className={`flex-1 sm:flex-initial justify-center whitespace-nowrap px-2 sm:px-3 py-1.5 rounded-lg text-[10.5px] sm:text-xs font-mono font-semibold transition-all cursor-pointer flex items-center gap-1 sm:gap-1.5 ${stageFilter === tab.id
+                ? 'bg-[#B5532F] text-white shadow-2xs'
+                : 'text-[#524336] hover:text-[#2F1F13]'
+                }`}
+            >
+              <span>{tab.label}</span>
+              <span
+                className={`px-1.5 py-0.5 rounded-full text-[10px] leading-none ${stageFilter === tab.id
+                  ? 'bg-white/20 text-white'
+                  : 'bg-[#FAF7F2] text-[#865430]'
+                  }`}
+              >
+                {tab.count}
+              </span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {filteredProjects.length === 0 ? (
+        <div className="bg-white rounded-2xl p-12 text-center border border-[#E5D7C5] space-y-4">
+          <div className="w-14 h-14 rounded-full bg-[#FAF7F2] border border-[#E5D7C5] flex items-center justify-center mx-auto text-[#B5532F]">
+            <Building size={24} />
+          </div>
+          <h3 className="font-heading font-bold text-2xl text-[#2F1F13]">No projects found</h3>
+          <p className="text-xs sm:text-sm text-[#524336] max-w-sm mx-auto">
+            Your architectural portfolio has no entries yet. Add your first project using the "New Project" button above.
+          </p>
+        </div>
+      ) : (
+        /* ANT DESIGN STYLE TABLE VIEW */
+        <div className="space-y-3">
+          {/* Batch Action Toolbar when rows are selected */}
+          {selectedRowKeys.length > 0 && (
+            <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 rounded-xl bg-[#FAF7F2] border border-[#B5532F]/30 text-xs font-mono shadow-xs animate-fadeIn">
+              <div className="flex items-center gap-2 text-[#2F1F13]">
+                <div className="w-4 h-4 rounded-[4px] bg-[#B5532F] text-white flex items-center justify-center">
+                  <Check size={12} strokeWidth={3} />
                 </div>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => handleBatchStatus('Published')}
-                    className="px-3 py-1 rounded-lg bg-white border border-[#E5D7C5] hover:border-[#7A8B69] hover:text-[#5C6E4B] text-xs font-mono font-semibold transition-colors cursor-pointer"
-                  >
-                    Set Published
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleBatchStatus('Draft')}
-                    className="px-3 py-1 rounded-lg bg-white border border-[#E5D7C5] hover:border-[#C98A4B] hover:text-[#9C6530] text-xs font-mono font-semibold transition-colors cursor-pointer"
-                  >
-                    Set Draft
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setBatchDeleteConfirm(true)}
-                    className="px-3 py-1 rounded-lg bg-red-600 text-white hover:bg-red-700 text-xs font-mono font-bold transition-colors shadow-2xs cursor-pointer"
-                  >
-                    Delete Selected ({selectedRowKeys.length})
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {/* Active Column Filters Bar */}
-            {hasActiveFilters && (
-              <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-[#FAF7F2] border border-[#E5D7C5] text-xs font-mono text-[#524336] shadow-2xs">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="font-bold text-[#865430] text-[11px] uppercase tracking-wider flex items-center gap-1">
-                    <Filter size={11} className="text-[#B5532F]" />
-                    <span>Active Filters:</span>
-                  </span>
-                  {titleFilter && (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white border border-[#E5D7C5] text-[11px] text-[#2F1F13]">
-                      Project: <strong className="text-[#B5532F]">"{titleFilter}"</strong>
-                      <button
-                        type="button"
-                        onClick={() => { setTitleFilter(''); setTempTitleFilter(''); }}
-                        className="hover:text-red-500 cursor-pointer ml-0.5"
-                        title="Clear project filter"
-                      >
-                        <X size={11} />
-                      </button>
-                    </span>
-                  )}
-                  {categoryFilter.length > 0 && (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white border border-[#E5D7C5] text-[11px] text-[#2F1F13]">
-                      Category: <strong className="text-[#B5532F]">{categoryFilter.join(', ')}</strong>
-                      <button
-                        type="button"
-                        onClick={() => { setCategoryFilter([]); setTempCategoryFilter([]); }}
-                        className="hover:text-red-500 cursor-pointer ml-0.5"
-                        title="Clear category filter"
-                      >
-                        <X size={11} />
-                      </button>
-                    </span>
-                  )}
-
-                  {statusFilter.length > 0 && (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white border border-[#E5D7C5] text-[11px] text-[#2F1F13]">
-                      Status: <strong className="text-[#B5532F]">{statusFilter.join(', ')}</strong>
-                      <button
-                        type="button"
-                        onClick={() => { setStatusFilter([]); setTempStatusFilter([]); }}
-                        className="hover:text-red-500 cursor-pointer ml-0.5"
-                        title="Clear status filter"
-                      >
-                        <X size={11} />
-                      </button>
-                    </span>
-                  )}
-                </div>
+                <span>Selected <strong>{selectedRowKeys.length}</strong> {selectedRowKeys.length === 1 ? 'item' : 'items'}</span>
                 <button
                   type="button"
-                  onClick={clearAllFilters}
-                  className="text-xs font-mono text-[#B5532F] hover:underline font-bold cursor-pointer"
+                  onClick={() => setSelectedRowKeys([])}
+                  className="text-[#B5532F] hover:underline cursor-pointer ml-1 font-semibold"
                 >
-                  Reset all
+                  Clear
                 </button>
               </div>
-            )}
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => handleBatchStatus('Published')}
+                  className="px-3 py-1 rounded-lg bg-white border border-[#E5D7C5] hover:border-[#7A8B69] hover:text-[#5C6E4B] text-xs font-mono font-semibold transition-colors cursor-pointer"
+                >
+                  Set Published
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleBatchStatus('Draft')}
+                  className="px-3 py-1 rounded-lg bg-white border border-[#E5D7C5] hover:border-[#C98A4B] hover:text-[#9C6530] text-xs font-mono font-semibold transition-colors cursor-pointer"
+                >
+                  Set Draft
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setBatchDeleteConfirm(true)}
+                  className="px-3 py-1 rounded-lg bg-red-600 text-white hover:bg-red-700 text-xs font-mono font-bold transition-colors shadow-2xs cursor-pointer"
+                >
+                  Delete Selected ({selectedRowKeys.length})
+                </button>
+              </div>
+            </div>
+          )}
 
-            {/* Invisible backdrop to dismiss any open filter popover or action menu on outside click */}
-            {(activeFilterDropdown || openActionRowId) && (
-              <div
-                className="fixed inset-0 z-30"
-                onClick={() => {
-                  setActiveFilterDropdown(null);
-                  setOpenActionRowId(null);
-                }}
-              />
-            )}
+          {/* Active Column Filters Bar */}
+          {hasActiveFilters && (
+            <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-[#FAF7F2] border border-[#E5D7C5] text-xs font-mono text-[#524336] shadow-2xs">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="font-bold text-[#865430] text-[11px] uppercase tracking-wider flex items-center gap-1">
+                  <Filter size={11} className="text-[#B5532F]" />
+                  <span>Active Filters:</span>
+                </span>
+                {titleFilter && (
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white border border-[#E5D7C5] text-[11px] text-[#2F1F13]">
+                    Project: <strong className="text-[#B5532F]">"{titleFilter}"</strong>
+                    <button
+                      type="button"
+                      onClick={() => { setTitleFilter(''); setTempTitleFilter(''); }}
+                      className="hover:text-red-500 cursor-pointer ml-0.5"
+                      title="Clear project filter"
+                    >
+                      <X size={11} />
+                    </button>
+                  </span>
+                )}
+                {categoryFilter.length > 0 && (
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white border border-[#E5D7C5] text-[11px] text-[#2F1F13]">
+                    Category: <strong className="text-[#B5532F]">{categoryFilter.join(', ')}</strong>
+                    <button
+                      type="button"
+                      onClick={() => { setCategoryFilter([]); setTempCategoryFilter([]); }}
+                      className="hover:text-red-500 cursor-pointer ml-0.5"
+                      title="Clear category filter"
+                    >
+                      <X size={11} />
+                    </button>
+                  </span>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={clearAllFilters}
+                className="text-[11px] font-mono text-[#B5532F] hover:underline cursor-pointer"
+              >
+                Clear all
+              </button>
+            </div>
+          )}
 
-            <div className="bg-white rounded-xl border border-[#E5D7C5] shadow-xs overflow-hidden">
-              <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse min-h-[220px]">
-                  <thead>
-                    <tr className="border-b border-[#E5D7C5] bg-[#FAF7F2] text-[11px] font-mono uppercase tracking-wider text-[#524336]">
-                      {/* Ant Design Selection Checkbox Header */}
-                      <th className="py-3 px-3.5 w-10 text-center font-semibold">
+          {/* Invisible backdrop to dismiss any open filter popover or action menu on outside click */}
+          {(activeFilterDropdown || openActionRowId) && (
+            <div
+              className="fixed inset-0 !mt-0 z-30"
+              onClick={() => {
+                setActiveFilterDropdown(null);
+                setOpenActionRowId(null);
+              }}
+            />
+          )}
+
+          <div className="bg-white rounded-xl border border-[#E5D7C5] shadow-xs overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse min-h-[220px]">
+                <thead>
+                  <tr className="border-b border-[#E5D7C5] bg-[#FAF7F2] text-[11px] font-mono uppercase tracking-wider text-[#524336]">
+                    {/* Project & Cover (Search Filter) */}
+                    <th className="py-3 px-4 font-semibold select-none relative">
+                      <div className="flex items-center justify-between gap-1">
+                        <span>Project & Cover</span>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            toggleFilterDropdown('title');
+                          }}
+                          className={`p-1 rounded-md transition-all cursor-pointer ${titleFilter
+                            ? 'bg-[#B5532F]/15 text-[#B5532F] font-bold ring-1 ring-[#B5532F]/30'
+                            : 'text-[#865430]/40 hover:text-[#B5532F] hover:bg-[#FAF7F2]'
+                            }`}
+                          title={titleFilter ? `Active search: "${titleFilter}"` : 'Search project title'}
+                        >
+                          <Search size={12} strokeWidth={titleFilter ? 2.5 : 2} />
+                        </button>
+                      </div>
+
+                      {/* Title Search Popover */}
+                      {activeFilterDropdown === 'title' && (
                         <div
-                          role="checkbox"
-                          aria-checked={allOnPageSelected ? true : isIndeterminate ? 'mixed' : false}
-                          onClick={handleSelectAllOnPage}
-                          className={`w-4 h-4 rounded-[4px] border transition-all flex items-center justify-center mx-auto cursor-pointer ${
-                            allOnPageSelected || isIndeterminate
-                              ? 'bg-[#B5532F] border-[#B5532F] text-white shadow-2xs'
-                              : 'border-[#D2B48C] hover:border-[#B5532F] bg-white'
-                          }`}
-                          title={allOnPageSelected ? 'Deselect page' : 'Select page'}
+                          onClick={(e) => e.stopPropagation()}
+                          className="absolute left-2 top-full mt-1.5 z-40 w-64 bg-white rounded-xl shadow-2xl border border-[#E5D7C5] p-3 text-xs space-y-2.5 font-sans"
                         >
-                          {allOnPageSelected && <Check size={12} strokeWidth={3} />}
-                          {isIndeterminate && <div className="w-2 h-0.5 bg-white rounded-xs" />}
-                        </div>
-                      </th>
-
-                      {/* Pin */}
-                      <th className="py-3 px-2 w-10 text-center font-semibold">Pin</th>
-
-                      {/* Project & Cover (Search Filter) */}
-                      <th className="py-3 px-4 font-semibold select-none relative">
-                        <div className="flex items-center justify-between gap-1">
-                          <span>Project & Cover</span>
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              toggleFilterDropdown('title');
-                            }}
-                            className={`p-1 rounded-md transition-all cursor-pointer ${
-                              titleFilter
-                                ? 'bg-[#B5532F]/15 text-[#B5532F] font-bold ring-1 ring-[#B5532F]/30'
-                                : 'text-[#865430]/40 hover:text-[#B5532F] hover:bg-[#FAF7F2]'
-                            }`}
-                            title={titleFilter ? `Active search: "${titleFilter}"` : 'Search project title'}
-                          >
-                            <Search size={12} strokeWidth={titleFilter ? 2.5 : 2} />
-                          </button>
-                        </div>
-
-                        {/* Title Search Popover */}
-                        {activeFilterDropdown === 'title' && (
-                          <div
-                            onClick={(e) => e.stopPropagation()}
-                            className="absolute left-2 top-full mt-1.5 z-40 w-64 bg-white rounded-xl shadow-2xl border border-[#E5D7C5] p-3 text-xs space-y-2.5 font-sans"
-                          >
-                            <div className="font-mono text-[11px] font-bold text-[#865430] uppercase tracking-wider">
-                              Search Project
-                            </div>
-                            <input
-                              type="text"
-                              placeholder="Type project title..."
-                              value={tempTitleFilter}
-                              onChange={(e) => setTempTitleFilter(e.target.value)}
-                              onKeyDown={(e) => e.key === 'Enter' && handleApplyTitleFilter()}
-                              className="w-full px-2.5 py-1.5 rounded-lg border border-[#E5D7C5] bg-[#FAF7F2] text-xs text-[#2F1F13] focus:outline-none focus:ring-1 focus:ring-[#B5532F]"
-                              autoFocus
-                            />
-                            <div className="flex items-center justify-between pt-1">
-                              <button
-                                type="button"
-                                onClick={handleResetTitleFilter}
-                                className="px-2.5 py-1 text-xs font-mono uppercase text-[#865430] hover:text-[#B5532F] rounded-md hover:bg-[#FAF7F2] transition-colors cursor-pointer"
-                              >
-                                Reset
-                              </button>
-                              <button
-                                type="button"
-                                onClick={handleApplyTitleFilter}
-                                className="inline-flex items-center gap-1 px-3 py-1 bg-[#B5532F] hover:bg-[#9C4424] text-white text-xs font-mono uppercase font-bold rounded-lg shadow-2xs transition-colors cursor-pointer"
-                              >
-                                <Search size={11} />
-                                <span>Search</span>
-                              </button>
-                            </div>
+                          <div className="font-mono text-[11px] font-bold text-[#865430] uppercase tracking-wider">
+                            Search Project
                           </div>
-                        )}
-                      </th>
-
-                      {/* Category (Multi-Select Filter) */}
-                      <th className="py-3 px-4 font-semibold select-none relative">
-                        <div className="flex items-center justify-between gap-1">
-                          <span>Category</span>
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              toggleFilterDropdown('category');
-                            }}
-                            className={`p-1 rounded-md transition-all cursor-pointer ${
-                              categoryFilter.length > 0
-                                ? 'bg-[#B5532F]/15 text-[#B5532F] font-bold ring-1 ring-[#B5532F]/30'
-                                : 'text-[#865430]/40 hover:text-[#B5532F] hover:bg-[#FAF7F2]'
-                            }`}
-                            title={categoryFilter.length > 0 ? `Filter: ${categoryFilter.length} selected` : 'Filter categories'}
-                          >
-                            <Filter size={12} strokeWidth={categoryFilter.length > 0 ? 2.5 : 2} />
-                          </button>
-                        </div>
-
-                        {/* Category Filter Popover */}
-                        {activeFilterDropdown === 'category' && (
-                          <div
-                            onClick={(e) => e.stopPropagation()}
-                            className="absolute left-2 top-full mt-1.5 z-40 w-60 bg-white rounded-xl shadow-2xl border border-[#E5D7C5] p-3 text-xs space-y-2 font-sans"
-                          >
-                            <div className="font-mono text-[11px] font-bold text-[#865430] uppercase tracking-wider">
-                              Filter Categories
-                            </div>
-                            <div className="space-y-1 max-h-48 overflow-y-auto">
-                              {ALL_CATEGORIES.map((cat) => {
-                                const checked = tempCategoryFilter.includes(cat);
-                                return (
-                                  <label
-                                    key={cat}
-                                    className="flex items-center gap-2 py-1 px-1.5 rounded-lg hover:bg-[#FAF7F2] cursor-pointer text-[#2F1F13]"
-                                  >
-                                    <input
-                                      type="checkbox"
-                                      checked={checked}
-                                      onChange={() => {
-                                        setTempCategoryFilter((prev) =>
-                                          checked ? prev.filter((c) => c !== cat) : [...prev, cat]
-                                        );
-                                      }}
-                                      className="w-3.5 h-3.5 accent-[#B5532F] rounded cursor-pointer"
-                                    />
-                                    <span className="text-xs truncate">{cat}</span>
-                                  </label>
-                                );
-                              })}
-                            </div>
-                            <div className="flex items-center justify-between pt-1 border-t border-[#F1E8DC]">
-                              <button
-                                type="button"
-                                onClick={handleResetCategoryFilter}
-                                className="px-2.5 py-1 text-xs font-mono uppercase text-[#865430] hover:text-[#B5532F] rounded-md hover:bg-[#FAF7F2] transition-colors cursor-pointer"
-                              >
-                                Reset
-                              </button>
-                              <button
-                                type="button"
-                                onClick={handleApplyCategoryFilter}
-                                className="px-3 py-1 bg-[#B5532F] hover:bg-[#9C4424] text-white text-xs font-mono uppercase font-bold rounded-lg shadow-2xs transition-colors cursor-pointer"
-                              >
-                                OK
-                              </button>
-                            </div>
-                          </div>
-                        )}
-                      </th>
-
-                      {/* Location */}
-                      <th className="py-3 px-4 font-semibold select-none">Location</th>
-
-                      {/* Year & Area (Sortable) */}
-                      <th className="py-3 px-4 font-semibold select-none">
-                        <div
-                          onClick={() => handleColumnSort('year')}
-                          className="flex items-center gap-1 cursor-pointer group/sort hover:text-[#B5532F] transition-colors inline-flex"
-                          title="Click to sort by year"
-                        >
-                          <span>Year & Area</span>
-                          {renderSorter('year')}
-                        </div>
-                      </th>
-
-                      {/* Status (Multi-Select Filter) */}
-                      <th className="py-3 px-4 font-semibold select-none relative text-center">
-                        <div className="flex items-center justify-center gap-1.5">
-                          <span>Status</span>
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              toggleFilterDropdown('status');
-                            }}
-                            className={`p-1 rounded-md transition-all cursor-pointer ${
-                              statusFilter.length > 0
-                                ? 'bg-[#B5532F]/15 text-[#B5532F] font-bold ring-1 ring-[#B5532F]/30'
-                                : 'text-[#865430]/40 hover:text-[#B5532F] hover:bg-[#FAF7F2]'
-                            }`}
-                            title={statusFilter.length > 0 ? `Filter: ${statusFilter.join(', ')}` : 'Filter status'}
-                          >
-                            <Filter size={12} strokeWidth={statusFilter.length > 0 ? 2.5 : 2} />
-                          </button>
-                        </div>
-
-                        {/* Status Filter Popover */}
-                        {activeFilterDropdown === 'status' && (
-                          <div
-                            onClick={(e) => e.stopPropagation()}
-                            className="absolute right-2 top-full mt-1.5 z-40 w-48 bg-white rounded-xl shadow-2xl border border-[#E5D7C5] p-3 text-xs space-y-2 font-sans text-left"
-                          >
-                            <div className="font-mono text-[11px] font-bold text-[#865430] uppercase tracking-wider">
-                              Filter Status
-                            </div>
-                            <div className="space-y-1">
-                              {ALL_STATUSES.map((status) => {
-                                const checked = tempStatusFilter.includes(status);
-                                return (
-                                  <label
-                                    key={status}
-                                    className="flex items-center gap-2 py-1 px-1.5 rounded-lg hover:bg-[#FAF7F2] cursor-pointer text-[#2F1F13]"
-                                  >
-                                    <input
-                                      type="checkbox"
-                                      checked={checked}
-                                      onChange={() => {
-                                        setTempStatusFilter((prev) =>
-                                          checked ? prev.filter((s) => s !== status) : [...prev, status]
-                                        );
-                                      }}
-                                      className="w-3.5 h-3.5 accent-[#B5532F] rounded cursor-pointer"
-                                    />
-                                    <span className="text-xs">{status}</span>
-                                  </label>
-                                );
-                              })}
-                            </div>
-                            <div className="flex items-center justify-between pt-1 border-t border-[#F1E8DC]">
-                              <button
-                                type="button"
-                                onClick={handleResetStatusFilter}
-                                className="px-2.5 py-1 text-xs font-mono uppercase text-[#865430] hover:text-[#B5532F] rounded-md hover:bg-[#FAF7F2] transition-colors cursor-pointer"
-                              >
-                                Reset
-                              </button>
-                              <button
-                                type="button"
-                                onClick={handleApplyStatusFilter}
-                                className="px-3 py-1 bg-[#B5532F] hover:bg-[#9C4424] text-white text-xs font-mono uppercase font-bold rounded-lg shadow-2xs transition-colors cursor-pointer"
-                              >
-                                OK
-                              </button>
-                            </div>
-                          </div>
-                        )}
-                      </th>
-
-                      {/* Actions */}
-                      <th className="py-3 px-4 font-semibold text-right">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#F1E8DC] text-xs sm:text-sm">
-                    {paginatedProjects.map((project, index) => {
-                      const isSelected = selectedRowKeys.includes(project.id);
-                      return (
-                        <tr
-                          key={project.id}
-                          className={`transition-colors group ${
-                            isSelected ? 'bg-[#B5532F]/5 hover:bg-[#B5532F]/10' : 'hover:bg-[#FAF7F2]/80 bg-white'
-                          }`}
-                        >
-                          {/* Row Selection Checkbox */}
-                          <td className={`${densityPadding} text-center`}>
-                            <div
-                              role="checkbox"
-                              aria-checked={isSelected}
-                              onClick={() => handleSelectRow(project.id)}
-                              className={`w-4 h-4 rounded-[4px] border transition-all flex items-center justify-center mx-auto cursor-pointer ${
-                                isSelected
-                                  ? 'bg-[#B5532F] border-[#B5532F] text-white shadow-2xs'
-                                  : 'border-[#D2B48C] hover:border-[#B5532F] bg-white'
-                              }`}
-                            >
-                              {isSelected && <Check size={12} strokeWidth={3} />}
-                            </div>
-                          </td>
-
-                          {/* Pin Star */}
-                          <td className={`${densityPadding} text-center`}>
+                          <input
+                            type="text"
+                            placeholder="Type project title..."
+                            value={tempTitleFilter}
+                            onChange={(e) => setTempTitleFilter(e.target.value)}
+                            onKeyDown={(e) => e.key === 'Enter' && handleApplyTitleFilter()}
+                            className="w-full px-2.5 py-1.5 rounded-lg border border-[#E5D7C5] bg-[#FAF7F2] text-xs text-[#2F1F13] focus:outline-none focus:ring-1 focus:ring-[#B5532F]"
+                            autoFocus
+                          />
+                          <div className="flex items-center justify-between pt-1">
                             <button
                               type="button"
-                              onClick={() => handleToggleFeatured(project.id)}
-                              className="p-1 rounded-md text-[#C98A4B] hover:scale-110 transition-transform cursor-pointer"
-                              title={project.featured ? 'Featured on home showcase' : 'Click to feature'}
+                              onClick={handleResetTitleFilter}
+                              className="px-2.5 py-1 text-xs font-mono uppercase text-[#865430] hover:text-[#B5532F] rounded-md hover:bg-[#FAF7F2] transition-colors cursor-pointer"
                             >
-                              <Star
-                                size={15}
-                                className={project.featured ? 'fill-[#B5532F] text-[#B5532F]' : 'text-[#D2B48C] hover:text-[#B5532F]'}
-                              />
+                              Reset
                             </button>
-                          </td>
+                            <button
+                              type="button"
+                              onClick={handleApplyTitleFilter}
+                              className="inline-flex items-center gap-1 px-3 py-1 bg-[#B5532F] hover:bg-[#9C4424] text-white text-xs font-mono uppercase font-bold rounded-lg shadow-2xs transition-colors cursor-pointer"
+                            >
+                              <Search size={11} />
+                              <span>Search</span>
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </th>
 
-                          {/* Project title and cover thumbnail */}
-                          <td className={densityPadding}>
-                            <div className="flex items-center gap-3.5 min-w-[220px]">
-                              <div className="w-13 h-10 rounded-md overflow-hidden shrink-0 bg-[#2F1F13] border border-[#E5D7C5] relative group/img shadow-2xs">
+                    {/* Category (Multi-Select Filter) */}
+                    <th className="py-3 px-4 font-semibold select-none relative">
+                      <div className="flex items-center justify-between gap-1">
+                        <span>Category</span>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            toggleFilterDropdown('category');
+                          }}
+                          className={`p-1 rounded-md transition-all cursor-pointer ${categoryFilter.length > 0
+                            ? 'bg-[#B5532F]/15 text-[#B5532F] font-bold ring-1 ring-[#B5532F]/30'
+                            : 'text-[#865430]/40 hover:text-[#B5532F] hover:bg-[#FAF7F2]'
+                            }`}
+                          title={categoryFilter.length > 0 ? `Filter: ${categoryFilter.length} selected` : 'Filter categories'}
+                        >
+                          <Filter size={12} strokeWidth={categoryFilter.length > 0 ? 2.5 : 2} />
+                        </button>
+                      </div>
+
+                      {/* Category Filter Popover */}
+                      {activeFilterDropdown === 'category' && (
+                        <div
+                          onClick={(e) => e.stopPropagation()}
+                          className="absolute left-2 top-full mt-1.5 z-40 w-60 bg-white rounded-xl shadow-2xl border border-[#E5D7C5] p-3 text-xs space-y-2 font-sans"
+                        >
+                          <div className="font-mono text-[11px] font-bold text-[#865430] uppercase tracking-wider">
+                            Filter Categories
+                          </div>
+                          <div className="space-y-1 max-h-48 overflow-y-auto">
+                            {ALL_CATEGORIES.map((cat) => {
+                              const checked = tempCategoryFilter.includes(cat);
+                              return (
+                                <label
+                                  key={cat}
+                                  className="flex items-center gap-2 py-1 px-1.5 rounded-lg hover:bg-[#FAF7F2] cursor-pointer text-[#2F1F13]"
+                                >
+                                  <input
+                                    type="checkbox"
+                                    checked={checked}
+                                    onChange={() => {
+                                      setTempCategoryFilter((prev) =>
+                                        checked ? prev.filter((c) => c !== cat) : [...prev, cat]
+                                      );
+                                    }}
+                                    className="w-3.5 h-3.5 accent-[#B5532F] rounded cursor-pointer"
+                                  />
+                                  <span className="text-xs truncate">{cat}</span>
+                                </label>
+                              );
+                            })}
+                          </div>
+                          <div className="flex items-center justify-between pt-1 border-t border-[#F1E8DC]">
+                            <button
+                              type="button"
+                              onClick={handleResetCategoryFilter}
+                              className="px-2.5 py-1 text-xs font-mono uppercase text-[#865430] hover:text-[#B5532F] rounded-md hover:bg-[#FAF7F2] transition-colors cursor-pointer"
+                            >
+                              Reset
+                            </button>
+                            <button
+                              type="button"
+                              onClick={handleApplyCategoryFilter}
+                              className="px-3 py-1 bg-[#B5532F] hover:bg-[#9C4424] text-white text-xs font-mono uppercase font-bold rounded-lg shadow-2xs transition-colors cursor-pointer"
+                            >
+                              OK
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </th>
+
+                    {/* Location */}
+                    <th className="py-3 px-4 font-semibold select-none">Location</th>
+
+                    {/* Year & Area (Sortable) */}
+                    <th className="py-3 px-4 font-semibold select-none">
+                      <div
+                        onClick={() => handleColumnSort('year')}
+                        className="flex items-center gap-1 cursor-pointer group/sort hover:text-[#B5532F] transition-colors inline-flex"
+                        title="Click to sort by year"
+                      >
+                        <span>Year</span>
+                        {renderSorter('year')}
+                      </div>
+                    </th>
+
+                    {/* Status (Multi-Select Filter) */}
+                    <th className="py-3 px-4 font-semibold select-none relative text-center">
+                      <div className="flex items-center justify-center gap-1.5">
+                        <span>Status</span>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            toggleFilterDropdown('status');
+                          }}
+                          className={`p-1 rounded-md transition-all cursor-pointer ${statusFilter.length > 0
+                            ? 'bg-[#B5532F]/15 text-[#B5532F] font-bold ring-1 ring-[#B5532F]/30'
+                            : 'text-[#865430]/40 hover:text-[#B5532F] hover:bg-[#FAF7F2]'
+                            }`}
+                          title={statusFilter.length > 0 ? `Filter: ${statusFilter.join(', ')}` : 'Filter status'}
+                        >
+                          <Filter size={12} strokeWidth={statusFilter.length > 0 ? 2.5 : 2} />
+                        </button>
+                      </div>
+
+                      {/* Status Filter Popover */}
+                      {activeFilterDropdown === 'status' && (
+                        <div
+                          onClick={(e) => e.stopPropagation()}
+                          className="absolute right-2 top-full mt-1.5 z-40 w-48 bg-white rounded-xl shadow-2xl border border-[#E5D7C5] p-3 text-xs space-y-2 font-sans text-left"
+                        >
+                          <div className="font-mono text-[11px] font-bold text-[#865430] uppercase tracking-wider">
+                            Filter Status
+                          </div>
+                          <div className="space-y-1">
+                            {ALL_STATUSES.map((status) => {
+                              const checked = tempStatusFilter.includes(status);
+                              return (
+                                <label
+                                  key={status}
+                                  className="flex items-center gap-2 py-1 px-1.5 rounded-lg hover:bg-[#FAF7F2] cursor-pointer text-[#2F1F13]"
+                                >
+                                  <input
+                                    type="checkbox"
+                                    checked={checked}
+                                    onChange={() => {
+                                      setTempStatusFilter((prev) =>
+                                        checked ? prev.filter((s) => s !== status) : [...prev, status]
+                                      );
+                                    }}
+                                    className="w-3.5 h-3.5 accent-[#B5532F] rounded cursor-pointer"
+                                  />
+                                  <span className="text-xs">{status}</span>
+                                </label>
+                              );
+                            })}
+                          </div>
+                          <div className="flex items-center justify-between pt-1 border-t border-[#F1E8DC]">
+                            <button
+                              type="button"
+                              onClick={handleResetStatusFilter}
+                              className="px-2.5 py-1 text-xs font-mono uppercase text-[#865430] hover:text-[#B5532F] rounded-md hover:bg-[#FAF7F2] transition-colors cursor-pointer"
+                            >
+                              Reset
+                            </button>
+                            <button
+                              type="button"
+                              onClick={handleApplyStatusFilter}
+                              className="px-3 py-1 bg-[#B5532F] hover:bg-[#9C4424] text-white text-xs font-mono uppercase font-bold rounded-lg shadow-2xs transition-colors cursor-pointer"
+                            >
+                              OK
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </th>
+
+                    {/* Actions */}
+                    <th className="py-3 px-4 font-semibold text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#F1E8DC] text-xs sm:text-sm">
+                  {paginatedProjects.map((project, index) => {
+                    return (
+                      <tr
+                        key={project.id}
+                        className="transition-colors group hover:bg-[#FAF7F2]/80 bg-white"
+                      >
+                        {/* Project title and cover thumbnail */}
+                        <td className={densityPadding}>
+                          <div className="flex items-center gap-3.5 min-w-[220px]">
+                            <div className="w-14 h-10 min-w-[56px] max-w-[56px] rounded-md overflow-hidden shrink-0 bg-[#2F1F13] border border-[#E5D7C5] relative group/img shadow-2xs flex items-center justify-center">
+                              <Building size={14} className="text-[#FAF7F2]/40" />
+                              {project.heroImage && (
                                 <img
                                   src={project.heroImage}
                                   alt={project.title}
-                                  className="w-full h-full object-cover group-hover/img:scale-105 transition-transform duration-300"
+                                  onError={(e) => {
+                                    e.currentTarget.style.display = 'none';
+                                  }}
+                                  className="absolute inset-0 w-full h-full object-cover group-hover/img:scale-105 transition-transform duration-300"
                                 />
-                              </div>
-                              <div>
-                                <h4 className="font-heading font-bold text-sm sm:text-base text-[#2F1F13] group-hover:text-[#B5532F] transition-colors leading-tight">
-                                  {project.title}
-                                </h4>
-                              </div>
+                              )}
                             </div>
-                          </td>
-
-                          {/* Category (Ant Design Tag) */}
-                          <td className={densityPadding}>
-                            <span className="inline-block px-2.5 py-0.5 rounded text-[11px] font-mono text-[#524336] uppercase tracking-wider bg-[#FAF7F2] border border-[#E5D7C5]">
-                              {project.category || 'Architecture'}
-                            </span>
-                          </td>
-
-                          {/* Location */}
-                          <td className={`${densityPadding} text-[#524336] font-mono text-xs`}>
-                            <div className="flex items-center gap-1.5">
-                              <MapPin size={12} className="text-[#B5532F] shrink-0" />
-                              <span className="truncate max-w-[150px]">{project.location}</span>
+                            <div>
+                              <h4 className="font-heading font-bold text-sm sm:text-base text-[#2F1F13] group-hover:text-[#B5532F] transition-colors leading-tight">
+                                {project.title}
+                              </h4>
                             </div>
-                          </td>
+                          </div>
+                        </td>
 
-                          {/* Year & Area */}
-                          <td className={`${densityPadding} text-xs font-mono text-[#524336]`}>
-                            <span className="font-bold text-[#2F1F13]">{project.year}</span>
-                            <span className="text-[#865430] block text-[11px]">{project.area || '—'}</span>
-                          </td>
+                        {/* Category (Ant Design Tag) */}
+                        <td className={densityPadding}>
+                          <span className="inline-block px-2.5 py-0.5 rounded text-[11px] font-mono text-[#524336] uppercase tracking-wider bg-[#FAF7F2] border border-[#E5D7C5]">
+                            {project.category || 'Architecture'}
+                          </span>
+                        </td>
 
-                          {/* Status toggle pill (Ant Design Badge Tag) */}
-                          <td className={`${densityPadding} text-center`}>
+                        {/* Location */}
+                        <td className={`${densityPadding} text-[#524336] font-mono text-xs`}>
+                          <div className="flex items-center gap-1.5">
+                            <MapPin size={12} className="text-[#B5532F] shrink-0" />
+                            <span className="truncate max-w-[150px]">{project.location}</span>
+                          </div>
+                        </td>
+
+                        {/* Year */}
+                        <td className={`${densityPadding} text-xs font-mono text-[#524336]`}>
+                          <span className="font-bold text-[#2F1F13]">{project.year}</span>
+                        </td>
+
+                        {/* Status & Stage toggle pills */}
+                        <td className={`${densityPadding} text-center`}>
+                          <div className="flex flex-col items-center gap-1">
                             <button
                               type="button"
                               onClick={() => handleToggleStatus(project.id)}
-                              className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider transition-all cursor-pointer ${
-                                (project.status || 'Published') === 'Published'
-                                  ? 'bg-[#EBF5E5] text-[#4A7C36] border border-[#CDE5C2] hover:bg-[#DEF0D6]'
-                                  : 'bg-[#FFF4E5] text-[#B86B1B] border border-[#FFE0B2] hover:bg-[#FEE8CC]'
-                              }`}
+                              className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider transition-all cursor-pointer ${(project.status || 'Published') === 'Published'
+                                ? 'bg-[#EBF5E5] text-[#4A7C36] border border-[#CDE5C2] hover:bg-[#DEF0D6]'
+                                : 'bg-[#FFF4E5] text-[#B86B1B] border border-[#FFE0B2] hover:bg-[#FEE8CC]'
+                                }`}
                               title="Click to toggle Published / Draft"
                             >
-                              <span className={`w-1.5 h-1.5 rounded-full ${
-                                (project.status || 'Published') === 'Published' ? 'bg-[#52C41A]' : 'bg-[#FAAD14]'
-                              }`} />
+                              <span className={`w-1.5 h-1.5 rounded-full ${(project.status || 'Published') === 'Published' ? 'bg-[#52C41A]' : 'bg-[#FAAD14]'
+                                }`} />
                               <span>{project.status || 'Published'}</span>
                             </button>
-                          </td>
-
-                          {/* Actions (Three-Dots Dropdown Menu) */}
-                          <td className={`${densityPadding} text-right relative`}>
-                            <div className="relative inline-block text-left">
-                              <button
-                                type="button"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  setOpenActionRowId(openActionRowId === project.id ? null : project.id);
-                                }}
-                                className={`w-7 h-7 inline-flex items-center justify-center rounded-lg border transition-all cursor-pointer ${
-                                  openActionRowId === project.id
-                                    ? 'bg-[#B5532F] text-white border-[#B5532F] shadow-2xs'
-                                    : 'text-[#865430] hover:text-[#B5532F] bg-white hover:bg-[#FAF7F2] border-[#E5D7C5]'
+                            <span
+                              className={`inline-block px-2 py-0.5 rounded-full text-[9px] font-mono font-semibold uppercase tracking-wider ${(project.projectStage || project.project_stage || project.specs?.projectStage || 'Completed') === 'Ongoing'
+                                ? 'bg-[#FAF0EB] text-[#B5532F] border border-[#F0D5C8]'
+                                : 'bg-[#FAF7F2] text-[#524336] border border-[#E5D7C5]'
                                 }`}
-                                title="Actions"
-                              >
-                                <MoreVertical size={14} />
-                              </button>
+                            >
+                              {project.projectStage || project.project_stage || project.specs?.projectStage || 'Completed'}
+                            </span>
+                          </div>
+                        </td>
 
-                              {openActionRowId === project.id && (
-                                <div
-                                  onClick={(e) => e.stopPropagation()}
-                                  className={`absolute right-0 z-40 w-44 bg-white rounded-xl shadow-xl border border-[#E5D7C5] py-1 text-xs font-mono text-[#2F1F13] divide-y divide-[#F5EFE6] ${
-                                    index >= paginatedProjects.length - 2 && paginatedProjects.length >= 3
-                                      ? 'bottom-full mb-1.5'
-                                      : 'top-full mt-1.5'
+                        {/* Actions (Three-Dots Dropdown Menu) */}
+                        <td className={`${densityPadding} text-right relative`}>
+                          <div className="relative inline-block text-left">
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setOpenActionRowId(openActionRowId === project.id ? null : project.id);
+                              }}
+                              className={`w-7 h-7 inline-flex items-center justify-center rounded-lg border transition-all cursor-pointer ${openActionRowId === project.id
+                                ? 'bg-[#B5532F] text-white border-[#B5532F] shadow-2xs'
+                                : 'text-[#865430] hover:text-[#B5532F] bg-white hover:bg-[#FAF7F2] border-[#E5D7C5]'
+                                }`}
+                              title="Actions"
+                            >
+                              <MoreVertical size={14} />
+                            </button>
+
+                            {openActionRowId === project.id && (
+                              <div
+                                onClick={(e) => e.stopPropagation()}
+                                className={`absolute right-0 z-40 w-44 bg-white rounded-xl shadow-xl border border-[#E5D7C5] py-1 text-xs font-mono text-[#2F1F13] divide-y divide-[#F5EFE6] ${index >= paginatedProjects.length - 2 && paginatedProjects.length >= 3
+                                  ? 'bottom-full mb-1.5'
+                                  : 'top-full mt-1.5'
                                   }`}
-                                >
-                                  <div className="py-1">
-                                    <button
-                                      type="button"
-                                      onClick={() => {
-                                        setOpenActionRowId(null);
-                                        setViewingProject(project);
-                                      }}
-                                      className="w-full flex items-center gap-2.5 px-3 py-2 hover:bg-[#FAF7F2] hover:text-[#B5532F] transition-colors cursor-pointer text-left"
-                                    >
-                                      <Eye size={13} className="text-[#865430]" />
-                                      <span>View</span>
-                                    </button>
-                                    <Link
-                                      to={`/projects/${project.slug}`}
-                                      target="_blank"
-                                      onClick={() => setOpenActionRowId(null)}
-                                      className="flex items-center gap-2.5 px-3 py-2 hover:bg-[#FAF7F2] hover:text-[#B5532F] transition-colors"
-                                    >
-                                      <ExternalLink size={13} className="text-[#865430]" />
-                                      <span>Preview</span>
-                                    </Link>
-                                    <Link
-                                      to={`/admin/projects/edit/${project.id || project.slug}`}
-                                      onClick={() => setOpenActionRowId(null)}
-                                      className="flex items-center gap-2.5 px-3 py-2 hover:bg-[#FAF7F2] hover:text-[#B5532F] transition-colors"
-                                    >
-                                      <Edit3 size={13} className="text-[#865430]" />
-                                      <span>Edit</span>
-                                    </Link>
-                                  </div>
-                                  <div className="py-1">
-                                    <button
-                                      type="button"
-                                      onClick={() => {
-                                        setOpenActionRowId(null);
-                                        setDeletingProject(project);
-                                      }}
-                                      className="w-full flex items-center gap-2.5 px-3 py-2 text-red-600 hover:bg-red-50 transition-colors cursor-pointer text-left font-medium"
-                                    >
-                                      <Trash2 size={13} />
-                                      <span>Delete</span>
-                                    </button>
-                                  </div>
+                              >
+                                <div className="py-1">
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setOpenActionRowId(null);
+                                      setViewingProject(project);
+                                    }}
+                                    className="w-full flex items-center gap-2.5 px-3 py-2 hover:bg-[#FAF7F2] hover:text-[#B5532F] transition-colors cursor-pointer text-left"
+                                  >
+                                    <Eye size={13} className="text-[#865430]" />
+                                    <span>View</span>
+                                  </button>
+                                  <Link
+                                    to={`/projects/${project.slug}`}
+                                    target="_blank"
+                                    onClick={() => setOpenActionRowId(null)}
+                                    className="flex items-center gap-2.5 px-3 py-2 hover:bg-[#FAF7F2] hover:text-[#B5532F] transition-colors"
+                                  >
+                                    <ExternalLink size={13} className="text-[#865430]" />
+                                    <span>Preview</span>
+                                  </Link>
+                                  <Link
+                                    to={`/admin/projects/edit/${project.id || project.slug}`}
+                                    onClick={() => setOpenActionRowId(null)}
+                                    className="flex items-center gap-2.5 px-3 py-2 hover:bg-[#FAF7F2] hover:text-[#B5532F] transition-colors"
+                                  >
+                                    <Edit3 size={13} className="text-[#865430]" />
+                                    <span>Edit</span>
+                                  </Link>
                                 </div>
-                              )}
-                            </div>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
+                                <div className="py-1">
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setOpenActionRowId(null);
+                                      setDeletingProject(project);
+                                    }}
+                                    className="w-full flex items-center gap-2.5 px-3 py-2 text-red-600 hover:bg-red-50 transition-colors cursor-pointer text-left font-medium"
+                                  >
+                                    <Trash2 size={13} />
+                                    <span>Delete</span>
+                                  </button>
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Ant Design Pagination Footer */}
+            <div className="p-3.5 sm:p-4 border-t border-[#E5D7C5] bg-[#FAF7F2]/60 flex flex-col md:flex-row items-center justify-between gap-3 text-xs font-mono text-[#524336]">
+              <div className="flex items-center gap-2">
+                <span>Total <strong>{totalItems}</strong> entries</span>
+                {selectedRowKeys.length > 0 && (
+                  <span className="text-[#B5532F]">• {selectedRowKeys.length} selected</span>
+                )}
               </div>
 
-              {/* Ant Design Pagination Footer */}
-              <div className="p-3.5 sm:p-4 border-t border-[#E5D7C5] bg-[#FAF7F2]/60 flex flex-col md:flex-row items-center justify-between gap-3 text-xs font-mono text-[#524336]">
-                <div className="flex items-center gap-2">
-                  <span>Total <strong>{totalItems}</strong> entries</span>
-                  {selectedRowKeys.length > 0 && (
-                    <span className="text-[#B5532F]">• {selectedRowKeys.length} selected</span>
+              <div className="flex flex-wrap items-center gap-2">
+                {/* Page size changer */}
+                <div className="relative">
+                  <select
+                    value={pageSize}
+                    onChange={(e) => {
+                      setPageSize(Number(e.target.value));
+                      setCurrentPage(1);
+                    }}
+                    className="appearance-none pl-2.5 pr-7 py-1 rounded-md bg-white border border-[#E5D7C5] text-xs font-mono text-[#2F1F13] focus:outline-none focus:ring-1 focus:ring-[#B5532F] cursor-pointer"
+                  >
+                    <option value={5}>5 / page</option>
+                    <option value={10}>10 / page</option>
+                    <option value={20}>20 / page</option>
+                    <option value={50}>50 / page</option>
+                  </select>
+                  <ChevronDown size={12} className="absolute right-2 top-1/2 -translate-y-1/2 text-[#865430] pointer-events-none" />
+                </div>
+
+                {/* Prev button */}
+                <button
+                  type="button"
+                  disabled={currentPage <= 1}
+                  onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))}
+                  className="w-7 h-7 rounded-md bg-white border border-[#E5D7C5] flex items-center justify-center text-[#524336] hover:border-[#B5532F] hover:text-[#B5532F] disabled:opacity-40 disabled:hover:border-[#E5D7C5] disabled:hover:text-[#524336] disabled:cursor-not-allowed cursor-pointer transition-colors"
+                  title="Previous page"
+                >
+                  <ChevronLeft size={14} />
+                </button>
+
+                {/* Page numbers */}
+                <div className="flex items-center gap-1">
+                  {pageNumbers.map((p, idx) =>
+                    p === '...' ? (
+                      <span key={`ellipsis-${idx}`} className="px-1 text-[#865430]">•••</span>
+                    ) : (
+                      <button
+                        key={p}
+                        type="button"
+                        onClick={() => setCurrentPage(p)}
+                        className={`w-7 h-7 rounded-md font-mono text-xs flex items-center justify-center transition-all cursor-pointer ${
+                          currentPage === p
+                            ? 'bg-[#B5532F] text-white font-bold border border-[#B5532F] shadow-2xs'
+                            : 'bg-white border border-[#E5D7C5] text-[#524336] hover:border-[#B5532F] hover:text-[#B5532F]'
+                        }`}
+                      >
+                        {p}
+                      </button>
+                    )
                   )}
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2">
-                  {/* Page size changer */}
-                  <div className="relative">
-                    <select
-                      value={pageSize}
-                      onChange={(e) => {
-                        setPageSize(Number(e.target.value));
-                        setCurrentPage(1);
-                      }}
-                      className="appearance-none pl-2.5 pr-7 py-1 rounded-md bg-white border border-[#E5D7C5] text-xs font-mono text-[#2F1F13] focus:outline-none focus:ring-1 focus:ring-[#B5532F] cursor-pointer"
-                    >
-                      <option value={5}>5 / page</option>
-                      <option value={10}>10 / page</option>
-                      <option value={20}>20 / page</option>
-                      <option value={50}>50 / page</option>
-                    </select>
-                    <ChevronDown size={12} className="absolute right-2 top-1/2 -translate-y-1/2 text-[#865430] pointer-events-none" />
-                  </div>
-
-                  {/* Prev button */}
-                  <button
-                    type="button"
-                    disabled={currentPage <= 1}
-                    onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))}
-                    className="w-7 h-7 rounded-md bg-white border border-[#E5D7C5] flex items-center justify-center text-[#524336] hover:border-[#B5532F] hover:text-[#B5532F] disabled:opacity-40 disabled:hover:border-[#E5D7C5] disabled:hover:text-[#524336] disabled:cursor-not-allowed cursor-pointer transition-colors"
-                    title="Previous page"
-                  >
-                    <ChevronLeft size={14} />
-                  </button>
-
-                  {/* Page numbers */}
-                  <div className="flex items-center gap-1">
-                    {pageNumbers.map((p, idx) => (
-                      p === '...' ? (
-                        <span key={`ellipsis-${idx}`} className="px-1 text-gray-400">•••</span>
-                      ) : (
-                        <button
-                          key={p}
-                          type="button"
-                          onClick={() => setCurrentPage(p)}
-                          className={`w-7 h-7 rounded-md font-mono text-xs flex items-center justify-center transition-all cursor-pointer ${
-                            currentPage === p
-                              ? 'bg-[#B5532F] text-white font-bold border border-[#B5532F] shadow-2xs'
-                              : 'bg-white border border-[#E5D7C5] text-[#524336] hover:border-[#B5532F] hover:text-[#B5532F]'
-                          }`}
-                        >
-                          {p}
-                        </button>
-                      )
-                    ))}
-                  </div>
-
-                  {/* Next button */}
-                  <button
-                    type="button"
-                    disabled={currentPage >= totalPages}
-                    onClick={() => setCurrentPage((prev) => Math.min(totalPages, prev + 1))}
-                    className="w-7 h-7 rounded-md bg-white border border-[#E5D7C5] flex items-center justify-center text-[#524336] hover:border-[#B5532F] hover:text-[#B5532F] disabled:opacity-40 disabled:hover:border-[#E5D7C5] disabled:hover:text-[#524336] disabled:cursor-not-allowed cursor-pointer transition-colors"
-                    title="Next page"
-                  >
-                    <ChevronRight size={14} />
-                  </button>
-
-                  {/* Quick Jump */}
-                  <div className="flex items-center gap-1 text-[11px] text-[#865430] pl-1">
-                    <span>Go to</span>
-                    <input
-                      type="number"
-                      min={1}
-                      max={totalPages}
-                      value={quickJumpPage}
-                      onChange={(e) => setQuickJumpPage(e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter') {
-                          const val = parseInt(quickJumpPage);
-                          if (val >= 1 && val <= totalPages) {
-                            setCurrentPage(val);
-                            setQuickJumpPage('');
-                          }
-                        }
-                      }}
-                      placeholder={currentPage}
-                      className="w-10 px-1 py-1 rounded-md bg-white border border-[#E5D7C5] text-center text-xs font-mono text-[#2F1F13] focus:outline-none focus:ring-1 focus:ring-[#B5532F]"
-                    />
-                    <span>page</span>
-                  </div>
-                </div>
+                {/* Next button */}
+                <button
+                  type="button"
+                  disabled={currentPage >= totalPages}
+                  onClick={() => setCurrentPage((prev) => Math.min(totalPages, prev + 1))}
+                  className="w-7 h-7 rounded-md bg-white border border-[#E5D7C5] flex items-center justify-center text-[#524336] hover:border-[#B5532F] hover:text-[#B5532F] disabled:opacity-40 disabled:hover:border-[#E5D7C5] disabled:hover:text-[#524336] disabled:cursor-not-allowed cursor-pointer transition-colors"
+                  title="Next page"
+                >
+                  <ChevronRight size={14} />
+                </button>
               </div>
             </div>
           </div>
-        )}
+        </div>
+      )}
 
 
 
@@ -1182,13 +1147,13 @@ export function AdminProjects() {
       <AnimatePresence>
         {/* Single project delete modal */}
         {deletingProject && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4" data-lenis-prevent>
+          <div className="fixed inset-0 !mt-0 z-50 flex items-center justify-center p-4" data-lenis-prevent>
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setDeletingProject(null)}
-              className="fixed inset-0 bg-black/70 backdrop-blur-sm"
+              className="fixed inset-0 !mt-0 bg-black/70 backdrop-blur-sm"
             />
             <motion.div
               initial={{ scale: 0.95, opacity: 0 }}
@@ -1229,13 +1194,13 @@ export function AdminProjects() {
 
         {/* Batch delete modal */}
         {batchDeleteConfirm && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4" data-lenis-prevent>
+          <div className="fixed inset-0 !mt-0 z-50 flex items-center justify-center p-4" data-lenis-prevent>
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setBatchDeleteConfirm(false)}
-              className="fixed inset-0 bg-black/70 backdrop-blur-sm"
+              className="fixed inset-0 !mt-0 bg-black/70 backdrop-blur-sm"
             />
             <motion.div
               initial={{ scale: 0.95, opacity: 0 }}
@@ -1346,14 +1311,14 @@ function ProjectViewModal({ project, onClose }) {
   }, [project]);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 md:p-6 select-none font-body" data-lenis-prevent>
+    <div className="fixed inset-0 !mt-0 z-50 flex items-center justify-center p-3 sm:p-5 md:p-6 select-none font-body" data-lenis-prevent>
       {/* Backdrop */}
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
         onClick={onClose}
-        className="fixed inset-0 bg-black/75 backdrop-blur-sm"
+        className="fixed inset-0 !mt-0 bg-black/75 backdrop-blur-sm"
       />
 
       {/* Modal Dialog Card */}
@@ -1371,11 +1336,10 @@ function ProjectViewModal({ project, onClose }) {
               <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono uppercase tracking-wider font-bold bg-[#FAF7F2] border border-[#E5D7C5] text-[#B5532F]">
                 {project.category}
               </span>
-              <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-mono uppercase tracking-wider font-bold border ${
-                project.status === 'Published'
-                  ? 'bg-emerald-500/10 text-emerald-700 border-emerald-500/20'
-                  : 'bg-amber-500/10 text-amber-700 border-amber-500/20'
-              }`}>
+              <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-mono uppercase tracking-wider font-bold border ${project.status === 'Published'
+                ? 'bg-emerald-500/10 text-emerald-700 border-emerald-500/20'
+                : 'bg-amber-500/10 text-amber-700 border-amber-500/20'
+                }`}>
                 {project.status || 'Published'}
               </span>
               {project.featured && (
@@ -1449,11 +1413,10 @@ function ProjectViewModal({ project, onClose }) {
                       key={idx}
                       type="button"
                       onClick={() => setSelectedImage(img)}
-                      className={`relative w-16 h-12 sm:w-20 sm:h-14 rounded-xl overflow-hidden shrink-0 border-2 transition-all cursor-pointer ${
-                        selectedImage === img
-                          ? 'border-[#B5532F] scale-105 shadow-md'
-                          : 'border-transparent opacity-70 hover:opacity-100 hover:border-[#E5D7C5]'
-                      }`}
+                      className={`relative w-16 h-12 sm:w-20 sm:h-14 rounded-xl overflow-hidden shrink-0 border-2 transition-all cursor-pointer ${selectedImage === img
+                        ? 'border-[#B5532F] scale-105 shadow-md'
+                        : 'border-transparent opacity-70 hover:opacity-100 hover:border-[#E5D7C5]'
+                        }`}
                     >
                       <img
                         src={img}

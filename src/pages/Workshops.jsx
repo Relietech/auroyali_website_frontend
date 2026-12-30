@@ -27,9 +27,9 @@ const OFFERED_WORKSHOPS = [
   {
     id: "cseb-workshop",
     num: "01",
-    title: "CSEB Workshop",
+    title: "CSEB Making",
     tag: "Compressed Stabilised Earth Blocks",
-    desc: "Hands-on experience in soil testing, stabilizer formulation, brick press production, and constructing load-bearing earth masonry arches and vaults.",
+    desc: "Compressed stabilised earth blocks (CSEB) technology has its roots in the millenia old tradition of building with raw earth. Since the 1950s, through research and development in both the field and the lab, a solid basis for CSEB technology has been achieved.",
     image: csebImage,
     alt: "Compressed Stabilised Earth Blocks (CSEB)",
     modules: [
@@ -43,9 +43,9 @@ const OFFERED_WORKSHOPS = [
   {
     id: "rammed-earth-workshop",
     num: "02",
-    title: "Rammed Earth Workshop",
+    title: "Rammed Earth",
     tag: "Solid Earth Wall Engineering",
-    desc: "A damp mix of subsoil, sand, and stabilizer is compacted inside precision formwork to create monolithic, high-thermal-mass load-bearing walls.",
+    desc: "Building a rammed earth wall involves compressing a damp mixture of earth that has suitable proportions of sand, gravel and clay into an externally supported frame, creating a solid wall of earth.",
     image: rammedEarthImage,
     alt: "Compacted layered Rammed Earth wall",
     modules: [
@@ -59,9 +59,9 @@ const OFFERED_WORKSHOPS = [
   {
     id: "ferrocement-workshop",
     num: "03",
-    title: "Ferro Cement Workshop",
+    title: "Ferrocement",
     tag: "Thin-Shell Wire Mesh Architecture",
-    desc: "Cement mortar reinforced with layers of continuous wire mesh produces lightweight, ductile, high-strength curved roofs, channels, and sculptures.",
+    desc: "Cement mortar is reinforced with layers of continuous and small diameter wire meshes. This technique helps create flexible walls and roofs, furnitures and many other sculptures.",
     image: ferrocementImage,
     alt: "Ferrocement wire mesh reinforcement",
     modules: [
@@ -71,11 +71,25 @@ const OFFERED_WORKSHOPS = [
     ]
   },
   {
-    id: "timbrel-vault-workshop",
+    id: "bamboo-workshop",
     num: "04",
-    title: "Timbrel Vault Workshop",
+    title: "Bamboo",
+    tag: "Structural Bamboo & Joinery",
+    desc: "Bamboo is an excellent natural material that is flexible, lightweight and creates an earthy aesthetic. Various joining techniques are explored that can be used to make various structures, furniture and other handicrafts.",
+    image: bambooImage,
+    alt: "Structural Bamboo Construction and Joinery",
+    modules: [
+      "Species selection & non-toxic preservation",
+      "Bamboo cutting & joining techniques",
+      "Structural frames, furniture & handicrafts"
+    ]
+  },
+  {
+    id: "timbrel-vault-workshop",
+    num: "05",
+    title: "Timbrel Vault",
     tag: "Self-Supporting Catalan Masonry",
-    desc: "Parabolic and catenary vaulting structures built from thin, lightweight terracotta tiles that support themselves in pure compression without heavy formwork.",
+    desc: "Timbrel vaults are usually parabolic structures that are constructed with thin, light bricks that support themselves.",
     image: timbrelVaultImage,
     alt: "Timbrel vault parabolic masonry arches",
     modules: [
@@ -83,21 +97,6 @@ const OFFERED_WORKSHOPS = [
       "Theory on the technique",
       "Making of Frame Work & centering guides",
       "Constructing the Vault"
-    ]
-  },
-  {
-    id: "natural-plasters-workshop",
-    num: "05",
-    title: "Natural Plasters & Finishes",
-    tag: "Lime Oxide & Breathable Finishes",
-    desc: "Artisanal wall and flooring finishes combining aged slaked lime, natural earth plasters, mineral pigments, and seamless hand-cast oxide floors.",
-    image: bambooJoineryImage,
-    alt: "Natural Plasters, Lime Oxide & Oxide Flooring",
-    modules: [
-      "Natural earth plasters & clay renders",
-      "Lime oxide & breathable wall finishes",
-      "Seamless hand-cast oxide flooring",
-      "Concrete finishes and stone polishing"
     ]
   }
 ];
@@ -256,6 +255,7 @@ export function Workshops() {
   const [activeWhoJoinsIdx, setActiveWhoJoinsIdx] = useState(0);
   const [activeGalleryCat, setActiveGalleryCat] = useState('all');
   const [showAllMobileGallery, setShowAllMobileGallery] = useState(false);
+  const [isPhilosophyExpanded, setIsPhilosophyExpanded] = useState(false);
   const [lightboxIdx, setLightboxIdx] = useState(null);
   const whoJoinsRef = useRef(null);
 
@@ -539,28 +539,43 @@ export function Workshops() {
                 transition={{ duration: 0.7, delay: 0.15, ease: easeCubic }}
                 className="text-sm sm:text-base font-normal text-[#4D3E33] leading-relaxed"
               >
-                After many years of working with earth and other natural materials, AuroYali has refined techniques proven to be ecologically sound and wants them available to everyone.
+                After years of practicing earth and other natural materials, we have specialised in techniques that have proved to be ecologically sound. With this knowledge, we at AuroYali wanted to ensure these techniques are available to all.
               </motion.p>
 
-              <motion.p
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.7, delay: 0.25, ease: easeCubic }}
-                className="text-sm sm:text-base font-normal text-[#4D3E33] leading-relaxed"
-              >
-                Workshops run throughout the year to spread awareness and encourage eco-construction among architects, engineers, students and the general public.
-              </motion.p>
+              <div className={`${isPhilosophyExpanded ? 'block' : 'hidden'} sm:block space-y-3 sm:space-y-3.5`}>
+                <motion.p
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.7, delay: 0.25, ease: easeCubic }}
+                  className="text-sm sm:text-base font-normal text-[#4D3E33] leading-relaxed"
+                >
+                  Aimed at spreading awareness and motivating usage of Eco Construction techniques among architects, engineers, students and the general public, we conduct workshops on these techniques throughout the year.
+                </motion.p>
 
-              <motion.p
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.7, delay: 0.35, ease: easeCubic }}
-                className="text-sm sm:text-base font-normal text-[#4D3E33] leading-relaxed"
+                <motion.p
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.7, delay: 0.35, ease: easeCubic }}
+                  className="text-sm sm:text-base font-normal text-[#4D3E33] leading-relaxed"
+                >
+                  To spread knowledge. our workshops are community oriented and we use it as a means to explore the needs of people and communities in Auroville. We try to solve them using our skills and the working power of the trainees.
+                </motion.p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setIsPhilosophyExpanded((prev) => !prev)}
+                className="sm:hidden inline-flex items-center gap-1.5 text-sm font-medium text-[#B5532F] hover:text-[#2F1F13] transition-colors"
+                aria-expanded={isPhilosophyExpanded}
               >
-                The workshops are community oriented: they explore what people and communities in Auroville need and meet those needs with our skills and the trainees' labour.
-              </motion.p>
+                <span>{isPhilosophyExpanded ? 'Read Less' : 'Read More'}</span>
+                <ChevronDown
+                  size={16}
+                  className={`transition-transform duration-200 ${isPhilosophyExpanded ? 'rotate-180' : ''}`}
+                />
+              </button>
 
               {/* Highlighted Quote with Shimmer Bar & Hover Slide */}
               <motion.div
@@ -581,7 +596,7 @@ export function Workshops() {
                     className="absolute left-0 top-0 bottom-0 w-1.5 bg-gradient-to-b from-[#B5532F] via-[#C98A4B] to-[#7A8B69]"
                   />
                   <blockquote className="pl-3 font-medium text-[#2F1F13] text-sm sm:text-base md:text-lg leading-snug">
-                    “Joining a workshop builds your skills, and the work you do supports local communities.”
+                    “Workshop with us will make you skilled and your work will support local communities.”
                   </blockquote>
                 </div>
               </motion.div>

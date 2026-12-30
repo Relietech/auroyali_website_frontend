@@ -123,14 +123,6 @@ export function Construction() {
                   <span>{methodology.primaryCtaText || "Request Consultation"}</span>
                   <ArrowRight size={13} className="shrink-0 group-hover:translate-x-0.5 transition-transform" />
                 </Link>
-
-                <Link 
-                  to={methodology.secondaryCtaLink || "/projects"} 
-                  className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-6 py-2.5 sm:py-3.5 rounded-full bg-earth-100 hover:bg-earth-200 text-earth-900 border border-earth-300/40 font-mono text-[10.5px] sm:text-xs uppercase tracking-tight sm:tracking-wider font-semibold transition-all shadow-xs hover:shadow-md whitespace-nowrap text-center group"
-                >
-                  <span>{methodology.secondaryCtaText || "Case Studies"}</span>
-                  <ArrowRight size={13} className="shrink-0 group-hover:translate-x-0.5 transition-transform" />
-                </Link>
               </div>
             </div>
 

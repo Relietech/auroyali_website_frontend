@@ -21,50 +21,9 @@ import {
   saveOfferedWorkshop,
   getStoredOfferedWorkshops
 } from '../../services/workshopStore';
+import { uploadImageOrDataUrl } from '../../services/apiClient';
 
-// Helper to read and compress local photo files to safe base64 Data URLs
-const readImageFileAsDataUrl = (file) => {
-  return new Promise((resolve, reject) => {
-    if (!file) return reject(new Error('No file provided'));
-    if (!file.type.startsWith('image/')) {
-      return reject(new Error('Please select an image file (PNG, JPG, WebP)'));
-    }
-
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const img = new Image();
-      img.onload = () => {
-        // Resize to maximum 1200x800 preserving aspect ratio
-        const maxDimension = 1200;
-        let width = img.width;
-        let height = img.height;
-
-        if (width > maxDimension || height > maxDimension) {
-          if (width > height) {
-            height = Math.round((height * maxDimension) / width);
-            width = maxDimension;
-          } else {
-            width = Math.round((width * maxDimension) / height);
-            height = maxDimension;
-          }
-        }
-
-        const canvas = document.createElement('canvas');
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, width, height);
-
-        const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.85);
-        resolve(compressedDataUrl);
-      };
-      img.onerror = () => resolve(e.target.result);
-      img.src = e.target.result;
-    };
-    reader.onerror = () => reject(new Error('Failed to read photo file'));
-    reader.readAsDataURL(file);
-  });
-};
+const readImageFileAsDataUrl = (file) => uploadImageOrDataUrl(file, 1200, 0.85);
 
 export function AdminWorkshopForm() {
   const { id } = useParams();
@@ -133,9 +92,13 @@ export function AdminWorkshopForm() {
     }
   };
 
-  // Add learning module bullet
+  // Add learning module bullet (max 6)
   const handleAddModule = (e) => {
     e?.preventDefault();
+    if (formData.modules.length >= 6) {
+      setErrorMessage('Maximum 6 learning modules allowed per workshop.');
+      return;
+    }
     const trimmed = newModuleInput.trim();
     if (!trimmed) return;
     if (formData.modules.includes(trimmed)) {
@@ -357,10 +320,11 @@ export function AdminWorkshopForm() {
                   <button
                     type="button"
                     onClick={() => setFormData({ ...formData, image: '' })}
-                    className="absolute top-2 right-2 p-1.5 rounded-full bg-black/70 text-white hover:bg-red-600 transition-colors cursor-pointer"
-                    title="Remove image"
+                    className="absolute top-2 right-2 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-red-600/90 hover:bg-red-700 text-white text-[11px] font-mono font-bold shadow-sm transition-colors cursor-pointer"
+                    title="Delete image"
                   >
-                    <X size={13} />
+                    <Trash2 size={13} />
+                    <span>Delete</span>
                   </button>
                 </div>
               )}
@@ -403,11 +367,11 @@ export function AdminWorkshopForm() {
                 <div className="flex items-center gap-2">
                   <CheckCircle2 size={16} />
                   <h3 className="font-heading font-black text-lg text-[#2F1F13] tracking-tight">
-                    3. Key Learning Modules Checklist ({formData.modules.length})
+                    3. Key Learning Modules Checklist ({formData.modules.length} / 6)
                   </h3>
                 </div>
                 <span className="text-[10px] text-[#865430]/70">
-                  Displayed as bulleted curriculum items
+                  Max 6 bulleted curriculum items
                 </span>
               </div>
 
@@ -415,7 +379,12 @@ export function AdminWorkshopForm() {
               <div className="flex gap-2">
                 <input
                   type="text"
-                  placeholder="e.g. Soil Test and Mixing of Stabilizer, Making Mud Mortar..."
+                  disabled={formData.modules.length >= 6}
+                  placeholder={
+                    formData.modules.length >= 6
+                      ? 'Maximum 6 modules reached — remove one to add another'
+                      : 'e.g. Soil Test and Mixing of Stabilizer, Making Mud Mortar...'
+                  }
                   value={newModuleInput}
                   onChange={(e) => setNewModuleInput(e.target.value)}
                   onKeyDown={(e) => {
@@ -424,12 +393,13 @@ export function AdminWorkshopForm() {
                       handleAddModule();
                     }
                   }}
-                  className="flex-1 px-3.5 py-2.5 rounded-xl bg-[#FAF7F2] border border-[#E5D7C5] text-xs text-[#2F1F13] focus:outline-none focus:ring-2 focus:ring-[#B5532F]/40"
+                  className="flex-1 px-3.5 py-2.5 rounded-xl bg-[#FAF7F2] border border-[#E5D7C5] text-xs text-[#2F1F13] focus:outline-none focus:ring-2 focus:ring-[#B5532F]/40 disabled:opacity-60 disabled:cursor-not-allowed"
                 />
                 <button
                   type="button"
+                  disabled={formData.modules.length >= 6}
                   onClick={handleAddModule}
-                  className="px-4 py-2.5 rounded-xl bg-[#FAF7F2] hover:bg-[#F1E8DC] border border-[#E5D7C5] hover:border-[#B5532F] text-[#B5532F] font-bold text-xs uppercase cursor-pointer transition-colors"
+                  className="px-4 py-2.5 rounded-xl bg-[#FAF7F2] hover:bg-[#F1E8DC] border border-[#E5D7C5] hover:border-[#B5532F] text-[#B5532F] font-bold text-xs uppercase cursor-pointer transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   Add Module
                 </button>

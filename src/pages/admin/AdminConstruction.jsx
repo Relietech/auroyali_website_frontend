@@ -326,6 +326,10 @@ export function AdminConstruction() {
         item: { ...stats[index] }
       });
     } else {
+      if (stats.length >= 3) {
+        showToast('Maximum 3 metric counters allowed', 'error');
+        return;
+      }
       setStatModal({
         open: true,
         mode: 'add',
@@ -345,6 +349,10 @@ export function AdminConstruction() {
     if (statModal.mode === 'edit' && statModal.index !== null) {
       statsCopy[statModal.index] = statModal.item;
     } else {
+      if (statsCopy.length >= 3) {
+        showToast('Maximum 3 metric counters allowed', 'error');
+        return;
+      }
       statsCopy.push(statModal.item);
     }
     const updatedSidebar = { ...sidebarForm, stats: statsCopy };
@@ -504,19 +512,6 @@ export function AdminConstruction() {
                   />
                 </div>
 
-                <div>
-                  <label className="block text-xs font-mono uppercase tracking-wider text-[#7A4E38] font-bold mb-1">
-                    Breadcrumb Label
-                  </label>
-                  <input
-                    type="text"
-                    value={heroForm.breadcrumb || ''}
-                    onChange={(e) => setHeroForm({ ...heroForm, breadcrumb: e.target.value })}
-                    className="w-full bg-[#FAF7F2] border border-[#E5D7C5] focus:border-[#B5532F] focus:bg-white rounded-xl px-3.5 py-2 text-xs text-[#2F1F13] outline-none"
-                    placeholder="Natural Building & CSEB Construction"
-                  />
-                </div>
-
                 <div className="sm:col-span-2">
                   <label className="block text-xs font-mono uppercase tracking-wider text-[#7A4E38] font-bold mb-1">
                     Main Banner Title
@@ -617,22 +612,29 @@ export function AdminConstruction() {
                 )}
 
                 {heroForm.bgImage && (
-                  <div className="p-3 rounded-xl bg-[#FAF7F2] border border-[#E5D7C5] flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-3">
-                      <img src={heroForm.bgImage} alt="Hero Preview" className="w-20 h-12 object-cover rounded-lg border border-[#E5D7C5]" />
+                  <div className="rounded-xl bg-[#FAF7F2] border border-[#E5D7C5] overflow-hidden">
+                    <div className="relative w-full h-56 sm:h-64 bg-stone-900">
+                      <img
+                        src={heroForm.bgImage}
+                        alt="Hero Preview"
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                    <div className="p-3 flex items-center justify-between gap-3 border-t border-[#E5D7C5]">
                       <div>
                         <span className="text-xs font-mono text-[#2F1F13] font-bold block">Hero Photograph Loaded</span>
                         <span className="text-[10px] text-[#6B5E55] font-mono">Rendered on live page banner</span>
                       </div>
+                      <button
+                        type="button"
+                        onClick={() => setHeroForm({ ...heroForm, bgImage: '' })}
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-mono font-bold cursor-pointer"
+                        title="Remove hero photograph"
+                      >
+                        <Trash2 size={14} />
+                        <span>Delete</span>
+                      </button>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => setHeroForm({ ...heroForm, bgImage: '' })}
-                      className="p-1.5 rounded-lg bg-white border border-rose-200 text-rose-600 hover:bg-rose-50"
-                      title="Remove hero photograph"
-                    >
-                      <Trash2 size={14} />
-                    </button>
                   </div>
                 )}
               </div>
@@ -711,60 +713,6 @@ export function AdminConstruction() {
                     className="w-full bg-[#FAF7F2] border border-[#E5D7C5] focus:border-[#B5532F] focus:bg-white rounded-xl px-3.5 py-2 text-xs text-[#2F1F13] outline-none leading-relaxed"
                     placeholder="We manufacture high-performance Compressed Stabilized Earth Blocks (CSEB) directly on or near the building site..."
                   />
-                </div>
-
-                {/* Action Buttons Configuration */}
-                <div className="border-t border-[#E5D7C5] pt-5 space-y-4">
-                  <h3 className="font-heading text-sm font-bold text-[#2F1F13]">Action CTA Buttons</h3>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div className="p-4 rounded-xl bg-[#FAF7F2] border border-[#E5D7C5] space-y-3">
-                      <span className="text-xs font-mono font-bold text-[#B5532F] uppercase block">Primary Button (Terracotta)</span>
-                      <div>
-                        <label className="block text-[11px] font-mono text-[#6B5E55] mb-1">Button Text</label>
-                        <input
-                          type="text"
-                          value={methodologyForm.primaryCtaText || ''}
-                          onChange={(e) => setMethodologyForm({ ...methodologyForm, primaryCtaText: e.target.value })}
-                          className="w-full bg-white border border-[#E5D7C5] focus:border-[#B5532F] rounded-lg px-3 py-1.5 text-xs text-[#2F1F13]"
-                          placeholder="Request Consultation"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-[11px] font-mono text-[#6B5E55] mb-1">Target Link</label>
-                        <input
-                          type="text"
-                          value={methodologyForm.primaryCtaLink || ''}
-                          onChange={(e) => setMethodologyForm({ ...methodologyForm, primaryCtaLink: e.target.value })}
-                          className="w-full bg-white border border-[#E5D7C5] focus:border-[#B5532F] rounded-lg px-3 py-1.5 text-xs text-[#2F1F13]"
-                          placeholder="/contact"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="p-4 rounded-xl bg-[#FAF7F2] border border-[#E5D7C5] space-y-3">
-                      <span className="text-xs font-mono font-bold text-[#2F1F13] uppercase block">Secondary Button (Outlined)</span>
-                      <div>
-                        <label className="block text-[11px] font-mono text-[#6B5E55] mb-1">Button Text</label>
-                        <input
-                          type="text"
-                          value={methodologyForm.secondaryCtaText || ''}
-                          onChange={(e) => setMethodologyForm({ ...methodologyForm, secondaryCtaText: e.target.value })}
-                          className="w-full bg-white border border-[#E5D7C5] focus:border-[#B5532F] rounded-lg px-3 py-1.5 text-xs text-[#2F1F13]"
-                          placeholder="Case Studies"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-[11px] font-mono text-[#6B5E55] mb-1">Target Link</label>
-                        <input
-                          type="text"
-                          value={methodologyForm.secondaryCtaLink || ''}
-                          onChange={(e) => setMethodologyForm({ ...methodologyForm, secondaryCtaLink: e.target.value })}
-                          className="w-full bg-white border border-[#E5D7C5] focus:border-[#B5532F] rounded-lg px-3 py-1.5 text-xs text-[#2F1F13]"
-                          placeholder="/projects"
-                        />
-                      </div>
-                    </div>
-                  </div>
                 </div>
 
               </div>
@@ -1036,13 +984,16 @@ export function AdminConstruction() {
               <div className="border-t border-[#E5D7C5] pt-5 space-y-4">
                 <div className="flex items-center justify-between">
                   <div>
-                    <h3 className="font-heading text-sm font-bold text-[#2F1F13]">Track Record Metric Counters</h3>
-                    <p className="text-xs text-[#6B5E55]">Highlighted quantitative metrics (e.g. Completed: 80+, Blocks: 1.2M+).</p>
+                    <h3 className="font-heading text-sm font-bold text-[#2F1F13]">
+                      Track Record Metric Counters ({(sidebarForm.stats || []).length} / 3)
+                    </h3>
+                    <p className="text-xs text-[#6B5E55]">Max 3 highlighted quantitative metrics (e.g. Completed: 80+, Blocks: 1.2M+).</p>
                   </div>
                   <button
                     type="button"
+                    disabled={(sidebarForm.stats || []).length >= 3}
                     onClick={() => handleOpenStatModal('add')}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-[#E5D7C5] hover:border-[#B5532F] text-xs font-mono uppercase tracking-wider font-bold text-[#2F1F13] cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-[#E5D7C5] hover:border-[#B5532F] text-xs font-mono uppercase tracking-wider font-bold text-[#2F1F13] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <Plus size={13} />
                     <span>Add Metric</span>
@@ -1110,7 +1061,7 @@ export function AdminConstruction() {
           =================================================================== */}
       <AnimatePresence>
         {capModal.open && (
-          <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="fixed inset-0 !mt-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -1190,7 +1141,7 @@ export function AdminConstruction() {
           =================================================================== */}
       <AnimatePresence>
         {delModal.open && (
-          <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="fixed inset-0 !mt-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -1270,7 +1221,7 @@ export function AdminConstruction() {
           =================================================================== */}
       <AnimatePresence>
         {statModal.open && (
-          <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="fixed inset-0 !mt-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -1351,7 +1302,7 @@ export function AdminConstruction() {
           =================================================================== */}
       <AnimatePresence>
         {resetConfirmOpen && (
-          <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="fixed inset-0 !mt-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}

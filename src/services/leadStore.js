@@ -1,14 +1,16 @@
 // Store service for managing inbound contact leads submitted via website contact forms
+import { apiRequest, getAuthToken } from './apiClient';
 
 const STORAGE_KEY = 'auroyali_contact_leads_v2';
 const UPDATE_EVENT = 'auroyali_leads_updated';
 
 export const CONTACT_SERVICES = [
-  "Block making",
-  "Architectural design",
-  "Metal fabrication",
-  "Carpentry works",
-  "Painting",
+  "Architectural Design",
+  "Natural Building & CSEB Construction",
+  "Block Making (CSEB Supply)",
+  "Carpentry Works",
+  "Metal Fabrication",
+  "Painting & Natural Finishes",
   "Other"
 ];
 
@@ -480,6 +482,37 @@ export function createLead(leadData) {
 
   const updated = [newLead, ...current];
   persistLeads(updated);
+
+  if (typeof window !== 'undefined') {
+    apiRequest('/leads', {
+      method: 'POST',
+      body: {
+        category: newLead.category,
+        name: newLead.client.name,
+        email: newLead.client.email,
+        phone: newLead.client.phone || null,
+        service_type: newLead.projectDetails?.service || null,
+        workshop_title: newLead.workshopTitle || null,
+        role_background: newLead.client.profession || null,
+        batch: newLead.batch || null,
+        fee: newLead.fee || null,
+        location: newLead.location || newLead.client.location || null,
+        message: newLead.message || null,
+        project_details: newLead.projectDetails || {},
+        source: newLead.source,
+      },
+    })
+      .then((res) => {
+        if (res?.data?.id) {
+          const synced = getStoredLeads().map((l) =>
+            l.id === newLead.id ? { ...l, id: res.data.id, leadCode: res.data.lead_code } : l
+          );
+          persistLeads(synced);
+        }
+      })
+      .catch((err) => console.warn('Lead API sync failed:', err.message));
+  }
+
   return newLead;
 }
 
@@ -499,6 +532,15 @@ export function updateLeadStatus(id, newStatus) {
     return lead;
   });
   persistLeads(updated);
+
+  if (getAuthToken() && Number.isInteger(Number(id))) {
+    apiRequest(`/admin/leads/${id}`, {
+      method: 'PATCH',
+      auth: true,
+      body: { status: newStatus },
+    }).catch((err) => console.warn('Lead status API sync failed:', err.message));
+  }
+
   return updated;
 }
 
@@ -537,6 +579,15 @@ export function updateLeadNotes(id, notes) {
     return lead;
   });
   persistLeads(updated);
+
+  if (getAuthToken() && Number.isInteger(Number(id))) {
+    apiRequest(`/admin/leads/${id}`, {
+      method: 'PATCH',
+      auth: true,
+      body: { internal_notes: notes },
+    }).catch((err) => console.warn('Lead notes API sync failed:', err.message));
+  }
+
   return updated;
 }
 
@@ -547,6 +598,14 @@ export function deleteLead(id) {
   const current = getStoredLeads();
   const updated = current.filter(lead => lead.id !== id);
   persistLeads(updated);
+
+  if (getAuthToken() && Number.isInteger(Number(id))) {
+    apiRequest(`/admin/leads/${id}`, {
+      method: 'DELETE',
+      auth: true,
+    }).catch((err) => console.warn('Lead delete API sync failed:', err.message));
+  }
+
   return updated;
 }
 

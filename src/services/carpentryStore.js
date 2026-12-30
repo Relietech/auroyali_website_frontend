@@ -5,6 +5,7 @@
  */
 
 const CARPENTRY_STORAGE_KEY = 'auroyali_carpentry_data_v2';
+import { apiRequest, getAuthToken, uploadImageOrDataUrl } from './apiClient';
 const CARPENTRY_UPDATE_EVENT = 'auroyali_carpentry_updated';
 
 // Default categories and portfolio items seeded from public Carpentry page
@@ -265,6 +266,13 @@ function persistCarpentryData(data) {
   try {
     localStorage.setItem(CARPENTRY_STORAGE_KEY, JSON.stringify(data));
     window.dispatchEvent(new CustomEvent(CARPENTRY_UPDATE_EVENT, { detail: data }));
+    if (getAuthToken()) {
+      apiRequest('/admin/sections/carpentry_full', {
+        method: 'PUT',
+        auth: true,
+        body: data,
+      }).catch((err) => console.warn('Carpentry API sync failed:', err.message));
+    }
   } catch (err) {
     console.error('[carpentryStore] Failed to persist data:', err);
   }
@@ -418,44 +426,7 @@ export function subscribeToCarpentry(callback) {
  * Helper to compress and convert uploaded image files to lightweight base64 URLs
  */
 export function readImageFileAsDataUrl(file, maxDimension = 1400, quality = 0.85) {
-  return new Promise((resolve, reject) => {
-    if (!file) return reject(new Error('No file provided'));
-    if (!file.type.startsWith('image/')) {
-      return reject(new Error('Please select a valid image file (PNG, JPG, WebP)'));
-    }
-
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const img = new Image();
-      img.onload = () => {
-        let width = img.width;
-        let height = img.height;
-
-        if (width > maxDimension || height > maxDimension) {
-          if (width > height) {
-            height = Math.round((height * maxDimension) / width);
-            width = maxDimension;
-          } else {
-            width = Math.round((width * maxDimension) / height);
-            height = maxDimension;
-          }
-        }
-
-        const canvas = document.createElement('canvas');
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, width, height);
-
-        const compressedDataUrl = canvas.toDataURL('image/jpeg', quality);
-        resolve(compressedDataUrl);
-      };
-      img.onerror = () => resolve(e.target.result);
-      img.src = e.target.result;
-    };
-    reader.onerror = () => reject(new Error('Failed to read photo file'));
-    reader.readAsDataURL(file);
-  });
+  return uploadImageOrDataUrl(file, maxDimension, quality);
 }
 
 const CARPENTRY_CUSTOM_TAGS_KEY = 'auroyali_carpentry_custom_tags_v1';

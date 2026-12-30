@@ -13,6 +13,7 @@ import { Workshops } from '../pages/Workshops';
 import { BambooWorkshop } from '../pages/BambooWorkshop';
 import { Testimonials } from '../pages/Testimonials';
 import { Contact } from '../pages/Contact';
+import { AdminDashboard } from '../pages/admin/AdminDashboard';
 import { AdminProjects } from '../pages/admin/AdminProjects';
 import { AdminProjectForm } from '../pages/admin/AdminProjectForm';
 import { AdminTeam } from '../pages/admin/AdminTeam';
@@ -67,7 +68,8 @@ export function AppRoutes() {
 
       {/* Standalone Admin Console with dedicated AdminNavbar and AdminSidebar */}
       <Route path="/admin" element={<AdminLayout />}>
-        <Route index element={<AdminProjects />} />
+        <Route index element={<AdminDashboard />} />
+        <Route path="dashboard" element={<AdminDashboard />} />
         <Route path="projects" element={<AdminProjects />} />
         <Route path="projects/new" element={<AdminProjectForm />} />
         <Route path="projects/edit/:id" element={<AdminProjectForm />} />

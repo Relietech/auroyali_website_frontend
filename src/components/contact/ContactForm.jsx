@@ -1,16 +1,9 @@
 import React, { useState } from 'react';
 import { Send, CheckCircle2, AlertCircle } from 'lucide-react';
-import { createLead } from '../../services/leadStore';
+import { createLead, CONTACT_SERVICES } from '../../services/leadStore';
 
 export function ContactForm({ config }) {
-  const defaultServices = [
-    "Block making",
-    "Architectural design",
-    "Metal fabrication",
-    "Carpentry works",
-    "Painting",
-    "Other"
-  ];
+  const defaultServices = CONTACT_SERVICES;
 
   const services = config?.company?.services || defaultServices;
 
@@ -18,7 +11,8 @@ export function ContactForm({ config }) {
     name: '',
     email: '',
     phone: '',
-    service: services[0] || 'Block making',
+    service: services[0] || 'Architectural Design',
+    customService: '',
     message: ''
   });
 
@@ -48,6 +42,12 @@ export function ContactForm({ config }) {
         const digitsOnly = value.replace(/\D/g, '');
         if (digitsOnly.length !== 10) {
           return 'Please enter a valid 10-digit phone number.';
+        }
+        return '';
+
+      case 'customService':
+        if (formData.service === 'Other' && !value.trim()) {
+          return 'Please specify the service you are interested in.';
         }
         return '';
 
@@ -103,6 +103,7 @@ export function ContactForm({ config }) {
       name: true,
       email: true,
       phone: true,
+      customService: formData.service === 'Other',
       message: true
     });
 
@@ -117,17 +118,20 @@ export function ContactForm({ config }) {
       return;
     }
 
+    const resolvedService =
+      formData.service === 'Other' ? formData.customService.trim() : formData.service;
+
     setLoading(true);
 
     try {
       createLead({
         category: 'contact',
         source: 'Contact Page (/contact)',
-        title: `${formData.service} Inquiry`,
+        title: `${resolvedService} Inquiry`,
         name: formData.name,
         email: formData.email,
         phone: formData.phone,
-        service: formData.service,
+        service: resolvedService,
         message: formData.message,
         priority: 'normal'
       });
@@ -152,7 +156,7 @@ export function ContactForm({ config }) {
           Inquiry Successfully Received
         </h3>
         <p className="text-stone-600 dark:text-stone-300 text-sm sm:text-base max-w-md mx-auto leading-relaxed">
-          Thank you, <strong>{formData.name}</strong>. The AuroYali construction and project team has received your message regarding <strong>{formData.service}</strong> and will get back to you shortly at <strong>{formData.email}</strong>.
+          Thank you, <strong>{formData.name}</strong>. The AuroYali construction and project team has received your message regarding <strong>{formData.service === 'Other' ? formData.customService : formData.service}</strong> and will get back to you shortly at <strong>{formData.email}</strong>.
         </p>
         <button
           type="button"
@@ -163,6 +167,7 @@ export function ContactForm({ config }) {
               email: '',
               phone: '',
               service: services[0] || 'Block making',
+              customService: '',
               message: ''
             });
             setErrors({});
@@ -301,6 +306,36 @@ export function ContactForm({ config }) {
           </select>
         </div>
       </div>
+
+      {/* Custom Service Input when "Other" is selected */}
+      {formData.service === 'Other' && (
+        <div>
+          <label className="block text-xs uppercase tracking-wider text-stone-700 dark:text-stone-300 font-mono mb-1.5 sm:mb-2">
+            Specify Service of Interest <span className="text-clay font-bold">*</span>
+          </label>
+          <input
+            type="text"
+            name="customService"
+            required
+            value={formData.customService}
+            onChange={handleChange}
+            onBlur={handleBlur}
+            placeholder="e.g. Lime Plaster Restoration, Passive Cooling Retrofit..."
+            aria-invalid={!!errors.customService}
+            className={`w-full px-3.5 sm:px-4 py-3 sm:py-3.5 rounded-xl bg-earth-50 dark:bg-stone-800 text-earth-900 dark:text-stone-100 text-sm focus:outline-none transition-colors ${
+              errors.customService
+                ? 'border-2 border-rose-500 focus:border-rose-600 bg-rose-50/20 dark:bg-rose-950/20'
+                : 'border border-earth-200 dark:border-stone-700 focus:border-clay focus:ring-1 focus:ring-clay'
+            }`}
+          />
+          {errors.customService && (
+            <p className="text-rose-600 dark:text-rose-400 text-xs mt-1.5 flex items-center gap-1 font-mono">
+              <AlertCircle size={13} className="shrink-0" />
+              <span>{errors.customService}</span>
+            </p>
+          )}
+        </div>
+      )}
 
       {/* Message - Required with length validation */}
       <div>

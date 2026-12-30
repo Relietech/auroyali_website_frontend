@@ -28,6 +28,7 @@ import {
 } from 'lucide-react';
 
 export const ARCHITECTURE_STORAGE_KEY = 'auroyali_architecture_data_v1';
+import { apiRequest, getAuthToken, uploadImageOrDataUrl } from './apiClient';
 export const ARCHITECTURE_UPDATE_EVENT = 'auroyali_architecture_updated';
 
 /**
@@ -91,7 +92,7 @@ export const DEFAULT_ARCHITECTURE_DATA = {
   processSection: {
     eyebrow: "Step-by-Step Process",
     heading: "Architectural services we provide:",
-    subtitle: "Our architects guide your project with methodical attention to detail at each stage of design and construction."
+    subtitle: "We put our full effort into creating the best architecture for our clients. We create both traditional and modern architecture. Our main priority is client’s need. We carefully plan each and every step for the construction of our clients’ buildings. Client satisfaction is most important to us. We have a well trained team. Our architects provide the following services:"
   },
   processSteps: [
     {
@@ -139,7 +140,7 @@ export const DEFAULT_ARCHITECTURE_DATA = {
   ],
   alliedSection: {
     eyebrow: "WHAT WE DO",
-    heading: "Our Design Services",
+    heading: "Allied services:",
     subtitle: "Comprehensive design disciplines crafted for architectural harmony."
   },
   alliedServices: [
@@ -149,7 +150,7 @@ export const DEFAULT_ARCHITECTURE_DATA = {
       title: "Interior Design",
       iconName: "Palette",
       image: "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1000&q=80",
-      description: "Holistic spatial planning, mineral lime finishes, custom lighting, and bespoke interior styling tailored to elevate daily rituals.",
+      description: "Interior design services encompass the planning, designing, and execution of interior spaces, focusing on enhancing functionality, aesthetics, and creating a cohesive and harmonious environment. Services may include space planning, color schemes, material selection, furniture arrangement, lighting design, and overall coordination to transform and beautify interior spaces.",
       bullets: [
         "Space Planning & Flow",
         "Material & Lime Finishes",
@@ -164,7 +165,7 @@ export const DEFAULT_ARCHITECTURE_DATA = {
       title: "Landscape Design",
       iconName: "Trees",
       image: "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1000&q=80",
-      description: "Climate-responsive outdoor sanctuaries, native drought-tolerant flora, rainwater bioswales, and shaded courtyards integrated with nature.",
+      description: "Landscape architecture services encompass the design, planning, and management of outdoor spaces, creating functional and aesthetically pleasing environments that integrate with the natural surroundings. From conceptual design and plant selection to hardscape design and sustainable practices, we provide comprehensive services to bring outdoor spaces to life.",
       bullets: [
         "Microclimate Courtyards",
         "Native Botanical Planning",
@@ -179,7 +180,7 @@ export const DEFAULT_ARCHITECTURE_DATA = {
       title: "Furniture Design",
       iconName: "Armchair",
       image: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=1000&q=80",
-      description: "Bespoke solid timber joinery, cane details, and custom architectural furniture handcrafted for heirloom durability and ergonomic comfort.",
+      description: "Furniture design services involve the creation and customization of furniture pieces to meet specific client requirements and design aesthetics. These services include conceptualizing furniture designs, creating detailed drawings and specifications, selecting materials, and overseeing the production and installation of the custom-designed furniture.",
       bullets: [
         "Custom Millwork & Joinery",
         "Reclaimed Teak & Hardwood",
@@ -250,6 +251,13 @@ export function persistArchitectureData(data) {
     window.dispatchEvent(
       new CustomEvent(ARCHITECTURE_UPDATE_EVENT, { detail: data })
     );
+    if (getAuthToken()) {
+      apiRequest('/admin/sections/architecture_full', {
+        method: 'PUT',
+        auth: true,
+        body: data,
+      }).catch((err) => console.warn('Architecture API sync failed:', err.message));
+    }
   }
 }
 
@@ -320,20 +328,28 @@ export function updateProcessSection(sectionData) {
 /**
  * Save (create or update) a Process Step
  */
+export const MAX_PROCESS_STEPS = 6;
+
 export function saveProcessStep(stepData) {
   const current = getStoredArchitectureData();
   let steps = [...current.processSteps];
 
   if (stepData.id) {
     // Update existing
-    const idx = steps.findIndex(s => s.id === stepData.id);
+    const idx = steps.findIndex(s => String(s.id) === String(stepData.id));
     if (idx !== -1) {
       steps[idx] = { ...steps[idx], ...stepData };
     } else {
+      if (steps.length >= MAX_PROCESS_STEPS) {
+        throw new Error(`Maximum ${MAX_PROCESS_STEPS} architectural steps allowed.`);
+      }
       steps.push(stepData);
     }
   } else {
     // Create new
+    if (steps.length >= MAX_PROCESS_STEPS) {
+      throw new Error(`Maximum ${MAX_PROCESS_STEPS} architectural steps allowed.`);
+    }
     const nextNum = (steps.length + 1).toString().padStart(2, '0');
     const newStep = {
       ...stepData,
@@ -442,7 +458,7 @@ export function reorderAlliedServices(newServices) {
  */
 export function getProcessStepById(id) {
   const current = getStoredArchitectureData();
-  return current.processSteps.find(s => s.id === id) || null;
+  return current.processSteps.find(s => String(s.id) === String(id)) || null;
 }
 
 /**
@@ -450,7 +466,7 @@ export function getProcessStepById(id) {
  */
 export function getAlliedServiceById(id) {
   const current = getStoredArchitectureData();
-  return current.alliedServices.find(s => s.id === id) || null;
+  return current.alliedServices.find(s => String(s.id) === String(id)) || null;
 }
 
 /**
@@ -478,42 +494,5 @@ export function resetArchitectureToDefault() {
  * Utility: Read and compress an uploaded image File as Data URL (base64)
  */
 export function readImageFileAsDataUrl(file, maxDimension = 1920, quality = 0.85) {
-  return new Promise((resolve, reject) => {
-    if (!file) return reject(new Error('No file provided'));
-    if (!file.type.startsWith('image/')) {
-      return reject(new Error('Please select a valid image file (JPG, PNG, WebP)'));
-    }
-
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const img = new Image();
-      img.onload = () => {
-        let width = img.width;
-        let height = img.height;
-
-        if (width > maxDimension || height > maxDimension) {
-          if (width > height) {
-            height = Math.round((height * maxDimension) / width);
-            width = maxDimension;
-          } else {
-            width = Math.round((width * maxDimension) / height);
-            height = maxDimension;
-          }
-        }
-
-        const canvas = document.createElement('canvas');
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, width, height);
-
-        const compressedDataUrl = canvas.toDataURL('image/jpeg', quality);
-        resolve(compressedDataUrl);
-      };
-      img.onerror = () => resolve(e.target.result);
-      img.src = e.target.result;
-    };
-    reader.onerror = () => reject(new Error('Failed to read photo file'));
-    reader.readAsDataURL(file);
-  });
+  return uploadImageOrDataUrl(file, maxDimension, quality);
 }

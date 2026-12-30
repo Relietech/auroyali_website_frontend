@@ -5,6 +5,7 @@
  */
 
 const STORAGE_KEY = 'auroyali_hero3d_config_v1';
+import { apiRequest, getAuthToken, uploadFileToApi } from './apiClient';
 const UPDATE_EVENT = 'auroyali_hero3d_updated';
 const DB_NAME = 'Auroyali3D_DB';
 const DB_VERSION = 1;
@@ -27,8 +28,8 @@ export const DEFAULT_HERO_CONFIG = {
   heroHeadlinePrefix: 'Design.',
   heroHeadlineHighlight: 'Build.',
   heroHeadlineSuffix: 'Handover.',
-  heroSubtitle: 'Living earth sanctuaries crafted from the ground beneath your feet.',
-  heroBody: 'From soil testing and on-site CSEB manufacturing to master bioclimatic architecture and turnkey artisanal handover — we build carbon-negative homes in harmony with climate and nature.',
+  heroSubtitle: 'Experience the world of earth architecture and natural construction',
+  heroBody: 'We specialise in natural construction techniques, in order to reduce the carbon emissions produced during construction of a building. We undertake turnkey projects ranging from the architectural design, the production of CSEB to the complete construction and handover of a building.',
   updatedAt: new Date().toISOString(),
 };
 
@@ -163,6 +164,33 @@ export function updateHero3DSettings(newSettings) {
     if (typeof window !== 'undefined') {
       window.dispatchEvent(new CustomEvent(UPDATE_EVENT, { detail: updated }));
     }
+
+    if (getAuthToken()) {
+      apiRequest('/admin/studio/hero-3d', {
+        method: 'PUT',
+        auth: true,
+        body: {
+          active_source: updated.activeSource === 'upload' ? 'uploaded' : updated.activeSource,
+          model_name: updated.modelName || '',
+          model_size: updated.modelSize || '',
+          model_url: updated.modelUrl || '',
+          scale: updated.scale,
+          rotation_y: updated.rotationY,
+          pos_y: updated.posY,
+          auto_rotate: updated.autoRotate,
+          auto_rotate_speed: updated.autoRotateSpeed,
+          default_lighting_mode: updated.defaultLightingMode,
+          override_hero_text: updated.overrideHeroText,
+          hero_badge: updated.heroBadge,
+          hero_headline_prefix: updated.heroHeadlinePrefix,
+          hero_headline_highlight: updated.heroHeadlineHighlight,
+          hero_headline_suffix: updated.heroHeadlineSuffix,
+          hero_subtitle: updated.heroSubtitle,
+          hero_body: updated.heroBody,
+        },
+      }).catch((err) => console.warn('Hero 3D API sync failed:', err.message));
+    }
+
     return updated;
   } catch (err) {
     console.error('Error saving Hero 3D config:', err);
@@ -210,6 +238,22 @@ export async function saveUploaded3DModel(file) {
   // Create fresh blob URL
   const blob = new Blob([arrayBuffer], { type: 'model/gltf-binary' });
   cachedBlobUrl = URL.createObjectURL(blob);
+
+  if (getAuthToken()) {
+    try {
+      const uploaded = await uploadFileToApi(file, 'models');
+      if (uploaded?.url) {
+        return updateHero3DSettings({
+          activeSource: 'url',
+          modelName: fileName,
+          modelSize: formattedSize,
+          modelUrl: uploaded.url,
+        });
+      }
+    } catch (err) {
+      console.warn('Hero 3D model upload API failed, keeping IndexedDB copy:', err.message);
+    }
+  }
 
   // Update store config
   const updated = updateHero3DSettings({

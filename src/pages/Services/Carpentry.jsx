@@ -41,23 +41,20 @@ function PageHero({ hero }) {
 
   return (
     <section 
-      className="relative w-full min-h-[54vh] sm:min-h-[58vh] flex items-center justify-center overflow-hidden bg-[#2A1A12] text-[#FAF6F1]"
+      className="relative w-full mt-16 sm:mt-[72px] min-h-[72vh] sm:min-h-[82vh] flex items-center justify-center overflow-hidden bg-[#2A1A12] text-[#FAF6F1]"
       aria-label="Carpentry Studio Hero"
     >
-      {/* Background Image with Slow Ambient Zoom */}
+      {/* Background Image */}
       <motion.div 
-        initial={{ scale: shouldReduceMotion ? 1 : 1.06 }}
+        initial={{ scale: 1 }}
         animate={{ scale: 1 }}
-        transition={{ duration: 2.2, ease: [0.16, 1, 0.3, 1] }}
-        className="absolute inset-0 z-0 will-change-transform"
+        className="absolute inset-0 z-0"
       >
         <img
           src={config.heroImage || "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1920&q=85"}
           alt="AuroYali Woodcraft Workshop"
-          className="w-full h-full object-cover object-center opacity-70"
+          className="w-full h-full object-cover object-center"
         />
-        {/* Balanced Cinematic Warm Gradient Overlay */}
-        <div className="absolute inset-0 bg-gradient-to-t from-[#2A1A12]/95 via-[#2A1A12]/55 to-[#2A1A12]/35" />
       </motion.div>
 
       {/* Content Container */}
@@ -698,11 +695,11 @@ function Lightbox({ activeItem, allItems, onClose, onNavigate, onSelectTile, onO
         </div>
 
         {/* Main Image Viewport */}
-        <div className="relative flex-1 min-h-[280px] max-h-[58vh] bg-[#2A1A12] flex items-center justify-center overflow-hidden">
+        <div className="relative flex-1 min-h-[280px] max-h-[72vh] bg-[#2A1A12] flex items-center justify-center overflow-hidden p-2 sm:p-4">
           <img
             src={activeItem.src}
             alt={activeItem.alt || activeItem.title}
-            className="max-h-full max-w-full object-contain select-none"
+            className="max-h-[68vh] w-auto max-w-full object-contain select-none"
           />
 
           {/* Prev Arrow */}
