@@ -148,10 +148,17 @@ export async function saveProject(projectInput) {
       persistProjects(projects);
 
       if (getAuthToken() && Number.isInteger(Number(updated.id))) {
+        const payload = buildProjectApiPayload(updated);
+        if (
+          (typeof payload.cover_image === 'string' && payload.cover_image.startsWith('data:')) ||
+          payload.gallery.some((url) => typeof url === 'string' && url.startsWith('data:'))
+        ) {
+          throw new Error('One or more images failed to upload to the server. Please re-upload them before saving.');
+        }
         await apiRequest(`/admin/projects/${updated.id}`, {
           method: 'PUT',
           auth: true,
-          body: buildProjectApiPayload(updated),
+          body: payload,
         });
       }
 
@@ -199,10 +206,17 @@ export async function saveProject(projectInput) {
   persistProjects(projects);
 
   if (getAuthToken()) {
+    const payload = buildProjectApiPayload(newProject);
+    if (
+      (typeof payload.cover_image === 'string' && payload.cover_image.startsWith('data:')) ||
+      payload.gallery.some((url) => typeof url === 'string' && url.startsWith('data:'))
+    ) {
+      throw new Error('One or more images failed to upload to the server. Please re-upload them before saving.');
+    }
     const res = await apiRequest('/admin/projects', {
       method: 'POST',
       auth: true,
-      body: buildProjectApiPayload(newProject),
+      body: payload,
     });
     if (res?.data?.id) {
       const synced = getStoredProjects().map((p) =>
