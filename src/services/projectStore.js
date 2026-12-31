@@ -1,5 +1,5 @@
 import { projectsData } from '../data/projects';
-import { apiRequest, getAuthToken } from './apiClient';
+import { apiRequest, getAuthToken, resolveMediaUrl } from './apiClient';
 
 const STORAGE_KEY = 'auroyali_projects_v1';
 const UPDATE_EVENT = 'auroyali_projects_updated';
@@ -64,10 +64,36 @@ export function getProjectBySlug(slugOrId) {
   return projects.find((p) => p.slug === key || String(p.id) === key) || null;
 }
 
+function buildProjectApiPayload(project) {
+  const nextStage =
+    project.projectStage || project.specs?.projectStage || 'Completed';
+  const coverImage = resolveMediaUrl(
+    project.heroImage || project.image || project.cover_image || ''
+  );
+
+  return {
+    ...project,
+    summary: project.subtitle ?? project.summary ?? '',
+    description: project.about ?? project.description ?? '',
+    duration: project.timeTaken ?? project.duration ?? '',
+    architects: project.architect ?? project.architects ?? '',
+    cover_image: coverImage || null,
+    gallery: Array.isArray(project.gallery)
+      ? project.gallery.map(resolveMediaUrl).filter(Boolean)
+      : [],
+    materials: Array.isArray(project.materials) ? project.materials : [],
+    specs: {
+      ...(project.specs || {}),
+      projectStage: nextStage,
+      construction: project.construction || project.specs?.construction || '',
+    },
+  };
+}
+
 /**
  * Create or Update a project
  */
-export function saveProject(projectInput) {
+export async function saveProject(projectInput) {
   const projects = getStoredProjects();
   const now = new Date().toISOString();
 
@@ -82,27 +108,51 @@ export function saveProject(projectInput) {
     // UPDATE EXISTING
     const index = projects.findIndex((p) => String(p.id) === String(projectInput.id));
     if (index !== -1) {
-      const nextStage = projectInput.projectStage || projectInput.specs?.projectStage || projects[index].projectStage || projects[index].specs?.projectStage || 'Completed';
+      const existing = projects[index];
+      const nextStage =
+        projectInput.projectStage ||
+        projectInput.specs?.projectStage ||
+        existing.projectStage ||
+        existing.specs?.projectStage ||
+        'Completed';
+      const rawCover =
+        projectInput.heroImage !== undefined
+          ? projectInput.heroImage
+          : projectInput.image !== undefined
+          ? projectInput.image
+          : existing.heroImage || existing.image || existing.cover_image || '';
+      const nextCover = resolveMediaUrl(rawCover);
+      const nextConstruction =
+        projectInput.construction !== undefined
+          ? projectInput.construction
+          : existing.construction || existing.specs?.construction || '';
+
       const updated = {
-        ...projects[index],
+        ...existing,
         ...projectInput,
+        image: nextCover,
+        heroImage: nextCover,
+        cover_image: nextCover || null,
+        construction: nextConstruction,
         projectStage: nextStage,
-        specs: { ...(projects[index].specs || {}), ...(projectInput.specs || {}), projectStage: nextStage },
-        slug: projectInput.slug ? baseSlug : projects[index].slug,
+        specs: {
+          ...(existing.specs || {}),
+          ...(projectInput.specs || {}),
+          projectStage: nextStage,
+          construction: nextConstruction,
+        },
+        slug: projectInput.slug ? baseSlug : existing.slug,
         updatedAt: now,
       };
       projects[index] = updated;
       persistProjects(projects);
 
       if (getAuthToken() && Number.isInteger(Number(updated.id))) {
-        apiRequest(`/admin/projects/${updated.id}`, {
+        await apiRequest(`/admin/projects/${updated.id}`, {
           method: 'PUT',
           auth: true,
-          body: {
-            ...updated,
-            cover_image: updated.image || updated.heroImage || updated.cover_image || null,
-          },
-        }).catch((err) => console.warn('Project update API sync failed:', err.message));
+          body: buildProjectApiPayload(updated),
+        });
       }
 
       return updated;
@@ -117,16 +167,30 @@ export function saveProject(projectInput) {
   }
 
   const nextStage = projectInput.projectStage || projectInput.specs?.projectStage || 'Completed';
+  const nextCover = resolveMediaUrl(
+    projectInput.heroImage || projectInput.image || projectInput.cover_image || ''
+  );
+  const nextConstruction = projectInput.construction || projectInput.specs?.construction || '';
   const newProject = {
     ...projectInput,
     id: projectInput.id || `project-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`,
     slug: uniqueSlug,
+    image: nextCover,
+    heroImage: nextCover,
+    cover_image: nextCover || null,
+    construction: nextConstruction,
     status: projectInput.status || 'Published',
     projectStage: nextStage,
-    specs: { ...(projectInput.specs || {}), projectStage: nextStage },
+    specs: {
+      ...(projectInput.specs || {}),
+      projectStage: nextStage,
+      construction: nextConstruction,
+    },
     featured: Boolean(projectInput.featured),
     materials: Array.isArray(projectInput.materials) ? projectInput.materials : [],
-    gallery: Array.isArray(projectInput.gallery) ? projectInput.gallery : [],
+    gallery: Array.isArray(projectInput.gallery)
+      ? projectInput.gallery.map(resolveMediaUrl).filter(Boolean)
+      : [],
     createdAt: now,
     updatedAt: now,
   };
@@ -135,23 +199,18 @@ export function saveProject(projectInput) {
   persistProjects(projects);
 
   if (getAuthToken()) {
-    apiRequest('/admin/projects', {
+    const res = await apiRequest('/admin/projects', {
       method: 'POST',
       auth: true,
-      body: {
-        ...newProject,
-        cover_image: newProject.image || newProject.heroImage || newProject.cover_image || null,
-      },
-    })
-      .then((res) => {
-        if (res?.data?.id) {
-          const synced = getStoredProjects().map((p) =>
-            p.id === newProject.id ? { ...p, id: res.data.id } : p
-          );
-          persistProjects(synced);
-        }
-      })
-      .catch((err) => console.warn('Project create API sync failed:', err.message));
+      body: buildProjectApiPayload(newProject),
+    });
+    if (res?.data?.id) {
+      const synced = getStoredProjects().map((p) =>
+        p.id === newProject.id ? { ...p, id: res.data.id } : p
+      );
+      persistProjects(synced);
+      return { ...newProject, id: res.data.id };
+    }
   }
 
   return newProject;
@@ -221,6 +280,15 @@ export function toggleProjectStatus(id) {
   projects[index].status = nextStatus;
   projects[index].updatedAt = new Date().toISOString();
   persistProjects(projects);
+
+  if (getAuthToken() && Number.isInteger(Number(projects[index].id))) {
+    apiRequest(`/admin/projects/${projects[index].id}`, {
+      method: 'PUT',
+      auth: true,
+      body: buildProjectApiPayload(projects[index]),
+    }).catch((err) => console.warn('Project status API sync failed:', err.message));
+  }
+
   return projects[index];
 }
 
@@ -235,6 +303,15 @@ export function toggleProjectFeatured(id) {
   projects[index].featured = !projects[index].featured;
   projects[index].updatedAt = new Date().toISOString();
   persistProjects(projects);
+
+  if (getAuthToken() && Number.isInteger(Number(projects[index].id))) {
+    apiRequest(`/admin/projects/${projects[index].id}`, {
+      method: 'PUT',
+      auth: true,
+      body: buildProjectApiPayload(projects[index]),
+    }).catch((err) => console.warn('Project featured API sync failed:', err.message));
+  }
+
   return projects[index];
 }
 

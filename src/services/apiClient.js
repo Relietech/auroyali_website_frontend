@@ -8,6 +8,31 @@ export function getApiBaseUrl() {
   return API_BASE_URL;
 }
 
+export function resolveMediaUrl(url) {
+  if (!url || typeof url !== 'string') return '';
+  const trimmed = url.trim();
+  if (!trimmed) return '';
+  if (trimmed.startsWith('data:') || trimmed.startsWith('blob:')) return trimmed;
+
+  let apiOrigin = '';
+  try {
+    apiOrigin = new URL(API_BASE_URL).origin;
+  } catch {
+    return trimmed;
+  }
+
+  if (trimmed.startsWith('/storage/')) {
+    return `${apiOrigin}${trimmed}`;
+  }
+  if (trimmed.startsWith('storage/')) {
+    return `${apiOrigin}/${trimmed}`;
+  }
+  if (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//i.test(trimmed)) {
+    return trimmed.replace(/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?/i, apiOrigin);
+  }
+  return trimmed;
+}
+
 export function getAuthToken() {
   if (typeof window === 'undefined') return null;
   return localStorage.getItem(TOKEN_KEY);
@@ -128,6 +153,9 @@ export async function uploadFileToApi(file, folder = 'images') {
     body: formData,
     auth: true,
   });
+  if (res?.data?.url) {
+    return { ...res.data, url: resolveMediaUrl(res.data.url) };
+  }
   return res.data;
 }
 

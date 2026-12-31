@@ -55,6 +55,7 @@ export function AdminProjectForm() {
   const [materialInput, setMaterialInput] = useState('');
   const [galleryUrlInput, setGalleryUrlInput] = useState('');
   const [isSaved, setIsSaved] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
   const [errorMessage, setErrorMessage] = useState(null);
   const [isUploadingHero, setIsUploadingHero] = useState(false);
   const [isUploadingGallery, setIsUploadingGallery] = useState(false);
@@ -205,8 +206,9 @@ export function AdminProjectForm() {
     }
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     if (e && e.preventDefault) e.preventDefault();
+    if (isSaving) return;
     if (!formData.title?.trim()) {
       setActiveTab('general');
       setErrorMessage('Please enter a project title before saving');
@@ -219,13 +221,21 @@ export function AdminProjectForm() {
       setTimeout(() => setErrorMessage(null), 3500);
       return;
     }
-    
-    saveProject(formData);
-    setIsSaved(true);
-    
-    setTimeout(() => {
-      navigate('/admin/projects');
-    }, 600);
+
+    try {
+      setIsSaving(true);
+      await saveProject(formData);
+      setIsSaved(true);
+
+      setTimeout(() => {
+        navigate('/admin/projects');
+      }, 600);
+    } catch (err) {
+      setErrorMessage(err?.message || 'Failed to save project to server');
+      setTimeout(() => setErrorMessage(null), 4500);
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   return (

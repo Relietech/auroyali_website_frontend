@@ -1,4 +1,4 @@
-import { apiRequest, getAuthToken } from './apiClient';
+import { apiRequest, getAuthToken, resolveMediaUrl } from './apiClient';
 
 function writeAndNotify(storageKey, eventName, value, detail) {
   if (typeof window === 'undefined') return;
@@ -128,17 +128,24 @@ export async function hydratePublicData() {
   ] = results;
 
   if (projectsRes.status === 'fulfilled' && Array.isArray(projectsRes.value?.data) && projectsRes.value.data.length > 0) {
-    const mapped = projectsRes.value.data.map((p) => ({
-      ...p,
-      subtitle: p.subtitle || p.summary || '',
-      about: p.about || p.description || p.summary || '',
-      architect: p.architect || p.architects || '',
-      image: p.cover_image || p.image || '',
-      heroImage: p.cover_image || p.heroImage || p.image || '',
-      projectStage: p.projectStage || p.project_stage || p.specs?.projectStage || 'Completed',
-      createdAt: p.created_at,
-      updatedAt: p.updated_at,
-    }));
+    const mapped = projectsRes.value.data.map((p) => {
+      const cover = resolveMediaUrl(p.cover_image || p.image || p.heroImage || '');
+      return {
+        ...p,
+        subtitle: p.subtitle || p.summary || '',
+        about: p.about || p.description || p.summary || '',
+        timeTaken: p.timeTaken || p.duration || '',
+        architect: p.architect || p.architects || '',
+        construction: p.construction || p.specs?.construction || '',
+        image: cover,
+        heroImage: cover,
+        gallery: Array.isArray(p.gallery) ? p.gallery.map(resolveMediaUrl).filter(Boolean) : [],
+        materials: Array.isArray(p.materials) ? p.materials : [],
+        projectStage: p.projectStage || p.project_stage || p.specs?.projectStage || 'Completed',
+        createdAt: p.created_at,
+        updatedAt: p.updated_at,
+      };
+    });
     writeAndNotify('auroyali_projects_v1', 'auroyali_projects_updated', mapped, { count: mapped.length });
   }
 
