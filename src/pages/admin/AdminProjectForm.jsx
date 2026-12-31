@@ -369,7 +369,7 @@ export function AdminProjectForm() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
               {/* Title */}
               <div className="space-y-1.5 sm:col-span-2">
-                <label className="text-xs font-mono uppercase tracking-wider text-[#524336] font-semibold">
+                <label className="block text-xs font-mono uppercase tracking-wider text-[#524336] font-semibold">
                   Project Title *
                 </label>
                 <input
@@ -384,7 +384,7 @@ export function AdminProjectForm() {
 
               {/* URL Slug */}
               <div className="space-y-1.5">
-                <label className="text-xs font-mono uppercase tracking-wider text-[#524336] font-semibold">
+                <label className="block text-xs font-mono uppercase tracking-wider text-[#524336] font-semibold">
                   URL Slug (Website Path) *
                 </label>
                 <div className="flex rounded-xl bg-[#FAF7F2] border border-[#E5D7C5] overflow-hidden">
@@ -441,7 +441,7 @@ export function AdminProjectForm() {
 
               {/* Short Description / Subtitle */}
               <div className="space-y-1.5 sm:col-span-2">
-                <label className="text-xs font-mono uppercase tracking-wider text-[#524336] font-semibold">
+                <label className="block text-xs font-mono uppercase tracking-wider text-[#524336] font-semibold">
                   Project Short Description / Subtitle
                 </label>
                 <input
@@ -455,7 +455,7 @@ export function AdminProjectForm() {
 
               {/* Location */}
               <div className="space-y-1.5">
-                <label className="text-xs font-mono uppercase tracking-wider text-[#524336] font-semibold">
+                <label className="block text-xs font-mono uppercase tracking-wider text-[#524336] font-semibold">
                   Location
                 </label>
                 <input
@@ -469,7 +469,7 @@ export function AdminProjectForm() {
 
               {/* Area */}
               <div className="space-y-1.5">
-                <label className="text-xs font-mono uppercase tracking-wider text-[#524336] font-semibold">
+                <label className="block text-xs font-mono uppercase tracking-wider text-[#524336] font-semibold">
                   Floor Area Covered
                 </label>
                 <input
@@ -483,7 +483,7 @@ export function AdminProjectForm() {
 
               {/* Year */}
               <div className="space-y-1.5">
-                <label className="text-xs font-mono uppercase tracking-wider text-[#524336] font-semibold">
+                <label className="block text-xs font-mono uppercase tracking-wider text-[#524336] font-semibold">
                   Completion Year
                 </label>
                 <input
@@ -497,7 +497,7 @@ export function AdminProjectForm() {
 
               {/* Project Stage (Ongoing vs Completed) */}
               <div className="space-y-1.5">
-                <label className="text-xs font-mono uppercase tracking-wider text-[#524336] font-semibold">
+                <label className="block text-xs font-mono uppercase tracking-wider text-[#524336] font-semibold">
                   Project Stage
                 </label>
                 <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-[#FAF7F2] border border-[#E5D7C5]">
@@ -522,7 +522,7 @@ export function AdminProjectForm() {
 
               {/* Construction Duration */}
               <div className="space-y-1.5">
-                <label className="text-xs font-mono uppercase tracking-wider text-[#524336] font-semibold">
+                <label className="block text-xs font-mono uppercase tracking-wider text-[#524336] font-semibold">
                   Construction Duration
                 </label>
                 <input
@@ -566,7 +566,7 @@ export function AdminProjectForm() {
 
               {/* Client / Patron */}
               <div className="space-y-1.5">
-                <label className="text-xs font-mono uppercase tracking-wider text-[#524336] font-semibold">
+                <label className="block text-xs font-mono uppercase tracking-wider text-[#524336] font-semibold">
                   Client / Patron Name
                 </label>
                 <input
