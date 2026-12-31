@@ -166,14 +166,11 @@ export async function uploadImageOrDataUrl(file, maxDimension = 1920, quality = 
   }
 
   if (getAuthToken()) {
-    try {
-      const uploaded = await uploadFileToApi(file, 'images');
-      if (uploaded?.url) {
-        return uploaded.url;
-      }
-    } catch (err) {
-      console.warn('Backend image upload failed, falling back to local DataURL:', err.message);
+    const uploaded = await uploadFileToApi(file, 'images');
+    if (uploaded?.url) {
+      return uploaded.url;
     }
+    throw new Error('Image upload did not return a valid URL');
   }
 
   return new Promise((resolve, reject) => {
